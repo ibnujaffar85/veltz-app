@@ -1,0 +1,2198 @@
+(function() {
+  var KEYS = {
+    LANG: 'tg2_lang', THEME: 'tg2_theme', TAB: 'tg2_tab', JSUB: 'tg2_jsub',
+    BAL: 'tg2_bal', PAIR: 'tg2_pair', RISK: 'tg2_risk', SL: 'tg2_sl', RR: 'tg2_rr',
+    ENTRY: 'tg2_entry', HIGH: 'tg2_high', LOW: 'tg2_low', CLOSE: 'tg2_close', TRADES: 'tg2_trades'
+  };
+
+    var LANGS = {
+    id: {
+      flag: '🇮🇩', tz: 'WIB', off: 7, tGuard: 'Guard', tLevels: 'Levels', tJurnal: 'Jurnal', tNews: 'News',
+      bal: 'BALANCE (USD)', pair: 'PAIR (MT5)', risk: 'RISIKO %', sl: 'SL (PTS)', tp: 'TP (PTS)', lot: 'LOT AMAN',
+      c1: 'Setup valid sesuai plan (Anti-FOMO)', c2: 'Siap terima SL tanpa balas dendam',
+      lock: '🔒 CENTANG', ready: '✅ SIAP ENTRY',
+      sAsia: '🌏 SESI ASIA', sLon: '🇬🇧 SESI LONDON', sOvl: '🔥 OVERLAP LONDON + NY', sNy: '🇺🇸 SESI NEW YORK', sRoll: '⛔ DAILY ROLLOVER',
+      vLow: 'Vol: RENDAH • TENANG', vHigh: 'Vol: TINGGI • AKTIF', vMax: 'Vol: SANGAT TINGGI • EKSTREM', vRoll: 'Vol: TIPIS • SPREAD LEBAR',
+      dAsia: 'Range sempit • Spare SL aman: 250–350 pts', dLon: 'Breakout awal sesi • Spare SL aman: 350–450 pts',
+      dOvl: 'Puncak likuiditas XAUUSD • Spare SL aman: 450–600 pts', dNy: 'Momentum lanjutan AS • Spare SL aman: 350–500 pts',
+      dRoll: 'Pergantian hari broker • Hindari entry baru!',
+      subSum: '📈 Ringkasan', subCal: '📅 Kalender', subHist: '🧾 Riwayat MT5',
+      nNfp: 'Aktual > Forecast = USD Kuat (XAU/BTC turun). Aktual < Forecast = Gold & BTC naik.',
+      nCpi: 'Inflasi AS penentu suku bunga Fed. Volatilitas tinggi XAUUSD & BTCUSD.',
+      nFomc: 'Keputusan suku bunga Fed & pidato Powell. Hawkish = tekan XAU/BTC; Dovish = rally.',
+      nEtf: 'Inflow ETF AS saat Wall Street buka setiap hari kerja memicu beli institusi.',      lvlPair: 'PAIR', lvlEntry: 'ENTRY / RUNNING (MT5)', jMan: '+ Catat Manual', jHistTitle: '🧾 RIWAYAT TRANSAKSI', jEmpty: 'Belum ada transaksi. Gunakan Import MT5 atau Catat Manual.',nAlert: '📰 NEWS ALERT: Mendekati '
+      , pPrompt: 'Tempel teks hasil copy screenshot MT5 di sini:', dynPen: '⚠️ DYNAMIC PENALTY: 1x SL hari ini. Risiko otomatis dipangkas 50% untuk pemulihan aman.'
+      , mRstT: 'Hapus seluruh riwayat transaksi?', mRstY: 'YA, HAPUS', mManT: '➕ Catat P/L Manual (USD)', mManPh: 'Contoh: 50 atau -25', mSave: 'SIMPAN', mCan: 'BATAL'
+, mImp: 'IMPOR'
+
+
+    },
+    en: {
+      flag: '🇬🇧', tz: 'GMT', off: 0, tGuard: 'Guard', tLevels: 'Levels', tJurnal: 'Journal', tNews: 'News',
+      bal: 'BALANCE (USD)', pair: 'PAIR (MT5)', risk: 'RISK %', sl: 'SL (PTS)', tp: 'TP (PTS)', lot: 'SAFE LOT',
+      c1: 'Valid setup according to plan (Anti-FOMO)', c2: 'Accept SL calmly without revenge trading',
+      lock: '🔒 CHECK ALL', ready: '✅ READY TO TRADE',
+      sAsia: '🌏 ASIAN SESSION', sLon: '🇬🇧 LONDON SESSION', sOvl: '🔥 LONDON + NY OVERLAP', sNy: '🇺🇸 NEW YORK SESSION', sRoll: '⛔ DAILY ROLLOVER',
+      vLow: 'Vol: LOW • CALM', vHigh: 'Vol: HIGH • ACTIVE', vMax: 'Vol: VERY HIGH • EXTREME', vRoll: 'Vol: THIN • WIDE SPREAD',
+      dAsia: 'Tight range • Safe SL buffer: 250–350 pts', dLon: 'Early session breakout • Safe SL buffer: 350–450 pts',
+      dOvl: 'Peak XAUUSD liquidity • Safe SL buffer: 450–600 pts', dNy: 'US momentum continuation • Safe SL buffer: 350–500 pts',
+      dRoll: 'Broker day switch • Avoid new entries!',
+      subSum: '📈 Summary', subCal: '📅 Calendar', subHist: '🧾 MT5 History',
+      nNfp: 'Actual > Forecast = Strong USD (XAU/BTC drop). Actual < Forecast = Gold & BTC rally.',
+      nCpi: 'US inflation drives Fed rate policy. High volatility on XAUUSD & BTCUSD.',
+      nFomc: 'Fed interest rate decision & Powell speech. Hawkish = pressures Gold; Dovish = rally.',
+      nEtf: 'US Spot ETF inflows at Wall Street open trigger institutional buying.',lvlPair: 'PAIR', lvlEntry: 'ENTRY / RUNNING (MT5)', jMan: '+ Manual Entry', jHistTitle: '🧾 TRADE HISTORY', jEmpty: 'No trades yet. Use Import MT5 or Manual Entry.',nAlert: '📰 NEWS ALERT: Approaching '
+      , pPrompt: 'Paste copied MT5 screenshot text here:', dynPen: '⚠️ DYNAMIC PENALTY: 1x SL today. Risk automatically cut by 50% for safe recovery.'
+      , mRstT: 'Delete all trade history?', mRstY: 'YES, DELETE', mManT: '➕ Manual P/L Entry (USD)', mManPh: 'Example: 50 or -25', mSave: 'SAVE', mCan: 'CANCEL'
+, mImp: 'IMPORT'
+
+
+    },
+    ja: {
+      flag: '🇯🇵', tz: 'JST', off: 9, tGuard: 'ガード', tLevels: 'レベル', tJurnal: '日誌', tNews: 'ニュース',
+      bal: '残高 (USD)', pair: '通貨ペア', risk: 'リスク %', sl: '損切り (PTS)', tp: '利確 (PTS)', lot: '適正ロット',
+      c1: '計画通りの有効なセットアップ (FOMO防止)', c2: 'リベンジトレードせず損切りを受け入れる',
+      lock: '🔒 要確認', ready: '✅ エントリー準備完了',
+      sAsia: '🌏 アジア時間', sLon: '🇬🇧 ロンドン時間', sOvl: '🔥 ロンドン・NY重複時間', sNy: '🇺🇸 ニューヨーク時間', sRoll: '⛔ ロールオーバー時間',
+      vLow: '出来高: 低 • 穏やか', vHigh: '出来高: 高 • 活発', vMax: '出来高: 極大 • 急変動', vRoll: '出来高: 薄商い • スプレッド拡大',
+      dAsia: 'レンジ相場 • 推奨SL余裕: 250–350 pts', dLon: '欧州初動ブレイク • 推奨SL余裕: 350–450 pts',
+      dOvl: 'ゴールド最大流動性 • 推奨SL余裕: 450–600 pts', dNy: '米国市場トレンド継続 • 推奨SL余裕: 350–500 pts',
+      dRoll: 'ブローカー日付変更 • 新規エントリー回避！',
+      subSum: '📈 サマリー', subCal: '📅 カレンダー', subHist: '🧾 MT5履歴',
+      nNfp: '結果 > 予想 = ドル高 (ゴールド下落)。結果 < 予想 = ゴールド・BTC上昇。',
+      nCpi: '米インフレ指標はFRB金利政策に直結。XAUUSD・BTCUSDで急変動注意。',
+      nFomc: 'FOMC政策金利発表と議長会見。タカ派＝金下落、ハト派＝金上昇。',
+      nEtf: '米国株式市場オープン時の現物ETF資金流入による機関投資家の買い。',lvlPair: '通貨ペア', lvlEntry: 'エントリー / 現在値 (MT5)', jMan: '+ 手動入力', jHistTitle: '🧾 取引履歴', jEmpty: '取引履歴がありません。MT5インポートまたは手動入力を使用してください。',nAlert: '📰 指標アラート: まもなく発表 '
+      , pPrompt: 'コピーしたMT5履歴のテキストをここに貼り付け:', dynPen: '⚠️ 動的ペナルティ: 本日1回目の損切り。安全回復のためリスクを50%自動削減しました。'
+      , mRstT: 'すべての取引履歴を削除しますか？', mRstY: 'はい、削除', mManT: '➕ 手動損益入力 (USD)', mManPh: '例: 50 または -25', mSave: '保存', mCan: 'キャンセル'
+, mImp: 'インポート'
+
+
+    },
+    zh: {
+      flag: '🇨🇳', tz: 'CST', off: 8, tGuard: '风控', tLevels: '点位', tJurnal: '日志', tNews: '财经',
+      bal: '账户余额 (USD)', pair: '交易品种', risk: '风险 %', sl: '止损 (PTS)', tp: '止盈 (PTS)', lot: '安全手数',
+      c1: '符合交易计划的有效形态 (防止追单)', c2: '冷静接受止损，绝不报复性交易',
+      lock: '🔒 请勾选', ready: '✅ 准备入场',
+      sAsia: '🌏 亚洲盘时段', sLon: '🇬🇧 伦敦盘时段', sOvl: '🔥 欧美重叠高峰', sNy: '🇺🇸 纽约盘时段', sRoll: '⛔ 每日隔夜结算',
+      vLow: '成交量: 低 • 平稳', vHigh: '成交量: 高 • 活跃', vMax: '成交量: 极高 • 剧烈波动', vRoll: '成交量: 清淡 • 点差扩大',
+      dAsia: '窄幅震荡 • 安全止损缓冲: 250–350 pts', dLon: '欧盘初期突破 • 安全止损缓冲: 350–450 pts',
+      dOvl: '黄金流动性巅峰 • 安全止损缓冲: 450–600 pts', dNy: '美盘动能延续 • 安全止损缓冲: 350–500 pts',
+      dRoll: '经纪商日切时间 • 避免新开仓！',
+      subSum: '📈 统计总览', subCal: '📅 盈亏日历', subHist: '🧾 MT5历史',
+      nNfp: '公布值 > 预期 = 美元走强 (黄金/BTC下跌)；公布值 < 预期 = 黄金与BTC上涨。',
+      nCpi: '美国通胀数据决定美联储利率走向，XAUUSD与BTCUSD波动剧烈。',
+      nFomc: '美联储利率决议与鲍威尔讲话：鹰派打压黄金，鸽派推动上涨。',
+      nEtf: '美股开盘时段现货ETF资金流入引发机构买盘。',lvlPair: '品种', lvlEntry: '入场 / 现价 (MT5)', jMan: '+ 手动记录', jHistTitle: '🧾 交易记录', jEmpty: '暂无交易记录，请使用 MT5 导入或手动记录。',nAlert: '📰 财经预警: 临近公布 '
+      , pPrompt: '在此粘贴复制的MT5历史截图文本:', dynPen: '⚠️ 动态风控惩罚：今日已触发1次止损，风险已自动减半以安全恢复。'
+      , mRstT: '删除所有交易历史记录？', mRstY: '确认删除', mManT: '➕ 手动记录盈亏 (USD)', mManPh: '例如：50 或 -25', mSave: '保存', mCan: '取消'
+, mImp: '导入'
+
+
+    },
+    ru: {
+      flag: '🇷🇺', tz: 'MSK', off: 3, tGuard: 'Защита', tLevels: 'Уровни', tJurnal: 'Журнал', tNews: 'Новости',
+      bal: 'БАЛАНС (USD)', pair: 'ПАРА (MT5)', risk: 'РИСК %', sl: 'SL (ПТС)', tp: 'TP (ПТС)', lot: 'БЕЗОП. ЛОТ',
+      c1: 'Валидный сетап по плану (Анти-FOMO)', c2: 'Принять SL спокойно без тильта',
+      lock: '🔒 ОТМЕТЬТЕ', ready: '✅ ГОТОВ К ВХОДУ',
+      sAsia: '🌏 АЗИАТСКАЯ СЕССИЯ', sLon: '🇬🇧 ЛОНДОНСКАЯ СЕССИЯ', sOvl: '🔥 ПЕРЕКРЫТИЕ ЛОНДОН+NY', sNy: '🇺🇸 СЕССИЯ НЬЮ-ЙОРК', sRoll: '⛔ ЕЖЕДНЕВНЫЙ РОЛЛОВЕР',
+      vLow: 'Объём: НИЗКИЙ • СПОКОЙНО', vHigh: 'Объём: ВЫСОКИЙ • АКТИВНО', vMax: 'Объём: МАКС. • ЭКСТРИМ', vRoll: 'Объём: ТОНКИЙ • ШИРОКИЙ СПРЕД',
+      dAsia: 'Узкий диапазон • Запас SL: 250–350 птс', dLon: 'Пробой начала сессии • Запас SL: 350–450 птс',
+      dOvl: 'Пик ликвидности XAUUSD • Запас SL: 450–600 птс', dNy: 'Продолжение импульса США • Запас SL: 350–500 птс',
+      dRoll: 'Смена суток брокера • Избегайте новых сделок!',
+      subSum: '📈 Сводка', subCal: '📅 Календарь', subHist: '🧾 История MT5',
+      nNfp: 'Факт > Прогноз = Сильный USD (Золото/BTC вниз). Факт < Прогноз = Рост Gold и BTC.',
+      nCpi: 'Инфляция США определяет ставку ФРС. Высокая волатильность XAUUSD и BTCUSD.',
+      nFomc: 'Решение ФРС по ставке и речь Пауэлла. Ястребы давят на золото; голуби толкают вверх.',
+      nEtf: 'Приток в спотовые ETF США на открытии Уолл-стрит вызывает покупки институционалов.',lvlPair: 'ПАРА', lvlEntry: 'ВХОД / ТЕКУЩАЯ (MT5)', jMan: '+ Вручную', jHistTitle: '🧾 ИСТОРИЯ СДЕЛОК', jEmpty: 'Сделок пока нет. Используйте Импорт MT5 или ручной ввод.',nAlert: '📰 НОВОСТНОЙ АЛЕРТ: Скоро выход '
+      , pPrompt: 'Вставьте скопированный текст скриншота MT5:', dynPen: '⚠️ ДИНАМИЧЕСКИЙ ШТРАФ: 1 стоп-лосс сегодня. Риск снижен на 50% для безопасного восстановления.'
+      , mRstT: 'Удалить всю историю сделок?', mRstY: 'ДА, УДАЛИТЬ', mManT: '➕ Ручной ввод P/L (USD)', mManPh: 'Пример: 50 или -25', mSave: 'СОХРАНИТЬ', mCan: 'ОТМЕНА'
+, mImp: 'ИМПОРТ'
+
+
+    },
+    es: {
+      flag: '🇪🇸', tz: 'CET', off: 1, tGuard: 'Guardia', tLevels: 'Niveles', tJurnal: 'Diario', tNews: 'Noticias',
+      bal: 'SALDO (USD)', pair: 'PAR (MT5)', risk: 'RIESGO %', sl: 'SL (PTS)', tp: 'TP (PTS)', lot: 'LOTE SEGURO',
+      c1: 'Setup válido según el plan (Anti-FOMO)', c2: 'Aceptar SL con calma sin revancha',
+      lock: '🔒 MARCAR', ready: '✅ LISTO PARA ENTRAR',
+      sAsia: '🌏 SESIÓN ASIÁTICA', sLon: '🇬🇧 SESIÓN DE LONDRES', sOvl: '🔥 SOLAPE LONDRES + NY', sNy: '🇺🇸 SESIÓN NUEVA YORK', sRoll: '⛔ ROLLOVER DIARIO',
+      vLow: 'Vol: BAJO • CALMA', vHigh: 'Vol: ALTO • ACTIVO', vMax: 'Vol: MUY ALTO • EXTREMO', vRoll: 'Vol: BAJO • SPREAD AMPLIO',
+      dAsia: 'Rango estrecho • Margen SL seguro: 250–350 pts', dLon: 'Ruptura inicial • Margen SL seguro: 350–450 pts',
+      dOvl: 'Máxima liquidez XAUUSD • Margen SL seguro: 450–600 pts', dNy: 'Impulso de EE.UU. • Margen SL seguro: 350–500 pts',
+      dRoll: 'Cambio de día del bróker • ¡Evitar nuevas entradas!',
+      subSum: '📈 Resumen', subCal: '📅 Calendario', subHist: '🧾 Historial MT5',
+      nNfp: 'Actual > Previsión = USD Fuerte (Oro/BTC bajan). Actual < Previsión = Subida en Oro y BTC.',
+      nCpi: 'La inflación de EE.UU. guía las tasas de la Fed. Alta volatilidad en XAUUSD y BTCUSD.',
+      nFomc: 'Decisión de tasas de la Fed y discurso de Powell. Hawkish presiona el oro; Dovish impulsa.',
+      nEtf: 'Entradas en ETF Spot de EE.UU. al abrir Wall Street activan compras institucionales.',lvlPair: 'PAR', lvlEntry: 'ENTRADA / ACTUAL (MT5)', jMan: '+ Manual', jHistTitle: '🧾 HISTORIAL DE TRADES', jEmpty: 'Aún no hay operaciones. Usa Importar MT5 o entrada manual.',nAlert: '📰 ALERTA DE NOTICIAS: Próximo a '
+      , pPrompt: 'Pega aquí el texto copiado de la captura MT5:', dynPen: '⚠️ PENALIZACIÓN DINÁMICA: 1 SL hoy. Riesgo reducido al 50% para recuperación segura.'
+      , mRstT: '¿Eliminar todo el historial?', mRstY: 'SÍ, BORRAR', mManT: '➕ Registro Manual P/L (USD)', mManPh: 'Ejemplo: 50 o -25', mSave: 'GUARDAR', mCan: 'CANCELAR'
+, mImp: 'IMPORTAR'
+
+
+    }
+  };
+
+
+  var RR_STEPS = new Array(1.0, 1.5, 2.0, 3.0, 4.0, 5.0);
+  var chk1 = false, chk2 = false;
+
+  function getStr(k, def) { var v = localStorage.getItem(k); return v !== null ? v : def; }
+  function getNum(k, def) { var v = parseFloat(localStorage.getItem(k)); return (!isNaN(v) && v > 0) ? v : def; }
+  function setVal(k, v) { localStorage.setItem(k, String(v)); }
+
+  function loadTrades() {
+    try { return JSON.parse(localStorage.getItem(KEYS.TRADES) || '[]'); } catch (e) { return []; }
+  }
+  function saveTrades(arr) { localStorage.setItem(KEYS.TRADES, JSON.stringify(arr)); }
+
+  function getSessionName(hr) {
+    if (hr >= 6 && hr < 14) return 'Asia';
+    if (hr >= 14 && hr < 19) return 'London';
+    return 'New York';
+  }
+
+  function addTrade(pair, pnl, note, dStr, tStr, ticket) {
+    var list = loadTrades();
+    if (ticket) {
+      for (var i = 0; i < list.length; i++) {
+        if (list.slice(i, i + 1).pop().ticket === ticket) return false;
+      }
+    }
+    var now = new Date();
+    var date = dStr || (now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2));
+    var time = tStr || (('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2));
+    var hr = parseInt(time.split(':').shift(), 10) || now.getHours();
+
+    var isTilt = false;
+    if (list.length > 0) {
+      var last = list.slice(0, 1).pop();
+      if (last.pnl < 0 && last.date === date) {
+        var m1 = (parseInt(last.time.split(':').shift(), 10) * 60) + parseInt(last.time.split(':').pop(), 10);
+        var m2 = (hr * 60) + (parseInt(time.split(':').pop(), 10) || 0);
+        if (Math.abs(m2 - m1) <= 15) isTilt = true;
+      }
+    }
+
+    var type = pnl < -0.001 ? 'LOSS' : (pnl <= 5.0 ? 'BEP' : 'WIN');
+    list.unshift({
+      id: Date.now() + Math.random(), ticket: ticket || '', pair: pair || 'XAUUSD',
+      pnl: parseFloat(pnl) || 0, type: type, date: date, time: time,
+      session: getSessionName(hr), note: note || '', tilt: isTilt
+    });
+    saveTrades(list);
+    return true;
+  }
+
+  function parseMT5Html(raw) {
+    var added = 0;
+    var doc = new DOMParser().parseFromString(raw, 'text/html');
+    var rows = doc.querySelectorAll('tr');
+    for (var i = 0; i < rows.length; i++) {
+      var cells = rows.item(i).querySelectorAll('td');
+      if (cells.length >= 10) {
+        var c0 = cells.item(0).textContent.trim();
+        var c1 = cells.item(1).textContent.trim();
+        var c2 = cells.item(2).textContent.trim().toUpperCase();
+        var c3 = cells.item(3).textContent.trim().toLowerCase();
+        if ((c3 === 'buy' || c3 === 'sell') && c0.indexOf('202') === 0 && c2.length >= 3) {
+          var pTxt = cells.item(cells.length - 1).textContent.replace(/\s+/g, '').replace(',', '.');
+          var prof = parseFloat(pTxt);
+          if (!isNaN(prof)) {
+            var sp = c0.split(' ');
+            var d = sp.shift().replace(/\./g, '-').replace(/\//g, '-');
+            var t = sp.length > 0 ? sp.pop().slice(0, 5) : '12:00';
+            if (addTrade(c2, prof, 'MT5 (' + c3.toUpperCase() + ')', d, t, c1)) added++;
+          }
+        }
+      }
+    }
+    return added;
+  }  function vzToast(msg, isErr) {
+    var t = el('div', 'position:fixed;top:18px;left:50%;transform:translateX(-50%);background:' + (isErr ? '#EF4444' : '#10B981') + ';color:#FFFFFF;padding:10px 16px;border-radius:12px;font-size:11px;font-weight:800;box-shadow:0 10px 25px rgba(0,0,0,0.3);z-index:10000;max-width:90%;text-align:center');
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function() { if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
+  }
+
+    function vzConfirm(msg, L, bgC, fgC, brdC, onYes) {
+    var ov = el('div', 'position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999');
+    var box = el('div', 'width:100%;max-width:340px;background:' + bgC + ';color:' + fgC + ';border:1px solid ' + brdC + ';border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 40px rgba(0,0,0,0.4)');
+    box.appendChild(el('div', 'font-size:12px;font-weight:800;line-height:1.4', msg));
+    var row = el('div', 'display:flex;gap:8px;justify-content:flex-end');
+    var bNo = el('button', 'border:none;border-radius:10px;padding:8px 14px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(148,163,184,0.18);color:' + fgC, L.mCan);
+    var bOk = el('button', 'border:none;border-radius:10px;padding:8px 16px;font-size:11px;font-weight:800;cursor:pointer;background:#EF4444;color:#FFFFFF', L.mRstY);
+    bNo.onclick = function() { document.body.removeChild(ov); };
+    bOk.onclick = function() { document.body.removeChild(ov); onYes(); };
+    row.appendChild(bNo); row.appendChild(bOk);
+    box.appendChild(row); ov.appendChild(box); document.body.appendChild(ov);
+  }
+
+    function parseMT5Text(raw) {
+    var out = new Array();
+    var lines = String(raw || '').split('\n');
+    var curPair = 'XAUUSD', curSide = '', curDate = new Date().toISOString().slice(0, 10), curHour = new Date().getHours();
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines.slice(i, i + 1).pop().trim();
+      if (!ln) continue;
+      var pm = ln.match(/\b([A-Z]{6}(?:\.[A-Za-z0-9]+|-[A-Za-z0-9]+|c|m)?)\b/);
+      if (pm && !/^(POSISI|ORDER|DEAL|BALANCE|CREDIT|DEPOSIT|SALDO|KOMISI|SWAP)$/i.test(pm[1])) {
+        curPair = pm[1].replace(/(\.c|-ECNc|-ECN|c|m)$/i, '');
+      }
+      var sm = ln.match(/\b(buy|sell)\s+(\d+\.\d+)\b/i);
+      if (sm) {
+        curSide = sm[1].toUpperCase() + ' ' + sm[2] + ' LOT';
+      }
+      var dm = ln.match(/(\d{4})\.(\d{2})\.(\d{2})\s+(\d{2}):(\d{2})/);
+      if (dm) {
+        curDate = dm[1] + '-' + dm[2] + '-' + dm[3];
+        curHour = parseInt(dm[4], 10);
+      }
+      if (ln.indexOf('->') !== -1 || ln.indexOf('→') !== -1) continue;
+         var balM = ln.match(/^(?:Saldo|Balance)\s*:\s*([-+]?\d[\d\s]*\.\d{2})/i);
+   if (balM) {
+     var newBal = parseFloat(balM[1].replace(/\s+/g, ''));
+     if (!isNaN(newBal) && newBal > 0) setVal(KEYS.BAL, String(newBal));
+     continue;
+   }
+   if (/^(Keuntungan|Deposito|Penarikan|Swap|Komisi):/i.test(ln)) continue;
+
+      var nums = ln.match(/[-+]?\d[\d\s]*\.\d{2}/g);
+      if (nums && nums.length > 0 && !dm && !pm && !sm) {
+        var val = parseFloat(nums.slice(nums.length - 1).pop().replace(/\s+/g, ''));
+        if (!isNaN(val) && Math.abs(val) < 100000) {
+          var sName = curHour >= 13 && curHour < 21 ? 'New York' : (curHour >= 7 ? 'London' : 'Asia');
+          out.push({ pair: curPair + (curSide ? ' • ' + curSide : ''), pnl: val, date: curDate, hour: curHour, session: sName });
+        }
+      }
+    }
+    return out;
+  }
+
+
+    function getMonthlyNewsItems(L) {
+    var now = new Date();
+    var yr = now.getUTCFullYear();
+    var mo = now.getUTCMonth();
+    var mNames = new Array('JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC');
+    var mLabel = mNames.slice(mo, mo + 1).pop();
+
+    var firstDay = new Date(Date.UTC(yr, mo, 1)).getUTCDay();
+    var nfpDate = 1 + ((5 - firstDay + 7) % 7);
+        var fomc2027 = { 0: 27, 2: 17, 3: 28, 5: 9, 6: 28, 8: 15, 9: 27, 10: 17 };
+    var fomcDay = (yr === 2027) ? (fomc2027[mo] || 0) : 23;
+
+    var baseList = new Array(
+      { day: nfpDate, utcHour: 13, utcMin: 30, pair: 'USD', title: '🇺🇸 ' + nfpDate + ' ' + mLabel + ' ' + yr + ' (13:30 UTC) — US NFP', desc: L.nNfp },
+      { day: 13, utcHour: 13, utcMin: 30, pair: 'USD', title: '🇺🇸 10–15 ' + mLabel + ' ' + yr + ' (13:30 UTC) — US CPI & PPI', desc: L.nCpi }
+    );
+    if (fomcDay > 0) {
+      baseList.push({ day: fomcDay, utcHour: 19, utcMin: 0, pair: 'USD', title: '🇺🇸 ' + fomcDay + ' ' + mLabel + ' ' + yr + ' (19:00 UTC) — FOMC RATE', desc: L.nFomc });
+    }
+    baseList.push(
+      { day: 18, utcHour: 12, utcMin: 0, pair: 'GBP', title: '🇬🇧 ' + mLabel + ' ' + yr + ' — BANK OF ENGLAND (BoE) RATE', desc: 'UK interest rate decision & MPC vote split. Key catalyst for GBPUSD and GBPJPY.' },
+      { day: 19, utcHour: 13, utcMin: 15, pair: 'EUR', title: '🇪🇺 ' + mLabel + ' ' + yr + ' — ECB MONETARY POLICY', desc: 'Eurozone interest rate decision & ECB press conference. Key driver for EURUSD and EURJPY.' },
+      { day: 20, utcHour: 3, utcMin: 0, pair: 'JPY', title: '🇯🇵 ' + mLabel + ' ' + yr + ' — BANK OF JAPAN (BoJ) POLICY', desc: 'BoJ rate guidance or Yen intervention watch. Triggers sharp moves on USDJPY, GBPJPY, and EURJPY.' },
+      { day: 0, utcHour: 14, utcMin: 30, pair: 'CRYPTO', title: '₿ BITCOIN WHALE, SPOT ETF & GOLD OUTLOOK', desc: 'US institutional Spot ETF inflows (14:30 UTC), BTC whale accumulation, and Safe-Haven Gold demand.' },
+      { day: 0, utcHour: 0, utcMin: 0, pair: 'GEO', title: '🌐 GLOBAL GEOPOLITICS, TARIFFS & POLICY SHIFTS', desc: 'Geopolitical escalations, trade sanctions, or central bank shifts drive Safe-Haven flows into Gold & USD.' }
+    );
+
+
+
+    try {
+      var cached = JSON.parse(getStr('vz_live_news', '[]'));
+      if (cached && cached.length > 0) {
+        return cached.concat(baseList);
+      }
+    } catch (e) {}
+    return baseList;
+  }
+
+  function fetchLiveGeoNews() {
+    var lastSync = parseInt(getStr('vz_news_ts', '0'), 10) || 0;
+    if (Date.now() - lastSync < 1800000) return;
+    setVal('vz_news_ts', String(Date.now()));
+    var feeds = new Array(
+         'https://rss2json.com',
+   'https://rss2json.com'
+
+    );
+    var collected = new Array();
+    var doneCount = 0;
+    for (var f = 0; f < feeds.length; f++) {
+      (function(u) {
+        fetch(u).then(function(r) { return r.json(); }).then(function(d) {
+          if (d && d.items) {
+            for (var i = 0; i < Math.min(d.items.length, 6); i++) {
+              var it = d.items.slice(i, i + 1).pop();
+              var t = String(it.title || '');
+              var up = t.toUpperCase();
+              var pairTag = 'ALL', badge = '🌐 MACRO & MARKET';
+              if (/WAR|CONFLICT|SANCTION|TARIFF|GEOPOLITIC|MISSILE|STRIKE|ATTACK|IRAN|RUSSIA|CHINA|ISRAEL|TRUMP/i.test(up)) {
+                pairTag = 'GEO'; badge = '🚨 GEOPOLITIK / PERANG';
+              } else if (/GOLD|XAU/i.test(up)) {
+                pairTag = 'CRYPTO'; badge = '🥇 OUTLOOK EMAS (XAU)';
+              } else if (/BITCOIN|BTC|WHALE|ETF|CRYPTO/i.test(up)) {
+                pairTag = 'CRYPTO'; badge = '🐋 BTC WHALE / ETF';
+              } else if (/BOJ|YEN|JPY|JAPAN/i.test(up)) {
+                pairTag = 'JPY'; badge = '🇯🇵 KEBIJAKAN BOJ / JPY';
+              } else if (/BOE|POUND|GBP|UK|STERLING/i.test(up)) {
+                pairTag = 'GBP'; badge = '🇬🇧 KEBIJAKAN BOE / GBP';
+              } else if (/ECB|EURO|EUR|LAGARDE/i.test(up)) {
+                pairTag = 'EUR'; badge = '🇪🇺 KEBIJAKAN ECB / EUR';
+              } else if (/FED|POWELL|FOMC|USD|DOLLAR|INFLATION|CPI|NFP/i.test(up)) {
+                pairTag = 'USD'; badge = '🇺🇸 KEBIJAKAN FED / USD';
+              }
+              var cleanDesc = String(it.description || '').replace(/<[^>]+>/g, '').trim().slice(0, 140);
+              collected.push({ day: 0, utcHour: 0, utcMin: 0, pair: pairTag, tag: badge, title: badge + ' — ' + t, desc: cleanDesc ? cleanDesc + '...' : 'Update pasar otomatis hari ini.' });
+            }
+          }
+        }).catch(function() {}).finally(function() {
+          doneCount++;
+          if (doneCount === feeds.length && collected.length > 0) {
+            setVal('vz_live_news', JSON.stringify(collected.slice(0, 12)));
+            if (getStr(KEYS.TAB, 'guard') === 'news') renderApp();
+          }
+        });
+      })(feeds.slice(f, f + 1).pop());
+    }
+  }
+
+    function getActiveNewsAlert(L) {
+    var now = new Date();
+    var todayDate = now.getUTCDate();
+    var curMins = (now.getUTCHours() * 60) + now.getUTCMinutes();
+    var items = getMonthlyNewsItems(L);
+    for (var i = 0; i < items.length; i++) {
+      var it = items.slice(i, i + 1).pop();
+      var dateMatch = (it.day === 0) || (it.day === todayDate) || (it.day === 13 && todayDate >= 12 && todayDate <= 14);
+      if (!dateMatch) continue;
+      var targetMins = (it.utcHour * 60) + it.utcMin;
+      if (Math.abs(curMins - targetMins) <= 30) {
+        return it.title;
+      }
+    }
+    return null;
+  }
+
+  function el(tag, css, text) {
+    var n = document.createElement(tag);
+    if (css) n.style.cssText = css;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function getClock(langObj) {
+    var now = new Date();
+    var utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+    var d = new Date(utcMs + (3600000 * langObj.off));
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' ' + langObj.tz;
+  }
+  function renderApp() {
+    var root = document.getElementById('appRoot');
+    if (!root) return;
+
+    var langCode = getStr(KEYS.LANG, 'id');
+    var L = LANGS[langCode] || LANGS.id;
+    var isDark = getStr(KEYS.THEME, 'dark') === 'dark';
+    var tab = getStr(KEYS.TAB, 'guard');
+
+    var bgMain = isDark ? '#0B1120' : '#F1F5F9';
+    var bgCard = isDark ? '#151E32' : '#FFFFFF';
+    var fgMain = isDark ? '#F8FAFC' : '#0F172A';
+    var borderCol = isDark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.1)';
+
+    document.body.style.background = bgMain;
+    document.body.style.color = fgMain;
+    document.body.style.paddingBottom = '82px';
+
+    root.innerHTML = '';
+    var wrap = el('div', 'max-width:480px;margin:0 auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px');
+
+    var hdr = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:4px 0');
+            var brandBox = el('div', 'display:flex;align-items:center;gap:8px');
+          brandBox.innerHTML = '<svg width="32" height="32" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="vzR1" x1="6" y1="10" x2="36" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#2563EB"/></linearGradient><linearGradient id="vzR2" x1="28" y1="10" x2="58" y2="54" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#10B981"/></linearGradient></defs><path d="M6 12H18L26 34L36 12H46L28 52H22L6 12Z" fill="url(#vzR1)"/><path d="M22 52L26 34L34 42L28 52H22Z" fill="#1D4ED8" opacity="0.65"/><path d="M32 12H58L40 42H58V52H28L46 22H32V12Z" fill="url(#vzR2)"/><path d="M46 22L58 12L51 24L46 22Z" fill="#0F766E" opacity="0.5"/></svg><div><div style="font-size:15px;font-weight:900;letter-spacing:0.5px;line-height:1.1">VELTZ</div><div style="font-size:8px;font-weight:800;opacity:0.65;letter-spacing:0.6px;margin-top:1px">TRADE JOURNAL & RISK</div></div>';
+
+    hdr.appendChild(brandBox);
+
+
+
+    var hdrRight = el('div', 'display:flex;align-items:center;gap:6px');
+    var btnTheme = el('button', 'border:1px solid ' + borderCol + ';background:' + bgCard + ';color:' + fgMain + ';border-radius:10px;padding:6px 8px;font-size:12px;cursor:pointer', isDark ? '☀️' : '🌙');
+    btnTheme.onclick = function() { setVal(KEYS.THEME, isDark ? 'light' : 'dark'); renderApp(); };
+
+    var selLang = el('select', 'border:1px solid ' + borderCol + ';background:' + bgCard + ';color:' + fgMain + ';border-radius:10px;padding:6px 6px;font-size:12px;font-weight:800;outline:none');
+    var lKeys = new Array('id', 'en', 'ja', 'zh', 'ru', 'es');
+    for (var i = 0; i < lKeys.length; i++) {
+      var code = lKeys.slice(i, i + 1).pop();
+      var opt = document.createElement('option');
+      opt.value = code; opt.textContent = LANGS[code].flag; opt.style.color = '#0F172A';
+      if (code === langCode) opt.selected = true;
+      selLang.appendChild(opt);
+    }
+    selLang.onchange = function() { setVal(KEYS.LANG, selLang.value); renderApp(); };
+
+    var clockBadge = el('div', 'border:1px solid ' + borderCol + ';background:' + bgCard + ';padding:6px 10px;border-radius:10px;font-size:11px;font-weight:800', getClock(L));
+    clockBadge.id = 'v2ClockBadge';
+      var btnGuide = el('button', 'border:none;border-radius:10px;padding:6px 9px;font-size:12px;font-weight:900;cursor:pointer;background:' + bgCard + ';color:' + fgMain + ';border:1px solid ' + borderCol, '❓');
+      btnGuide.onclick = function() {
+                var gMap = {
+          id: { t: '📖 PANDUAN PENGGUNAAN VELTZ', b: '1. GUARD: Isi Balance & Risk%, lalu ketuk Hitung Lot Aman. Jika kena 1x SL risiko otomatis dipangkas 50%.\n2. LEVELS: Ketuk 📡 Sync Live (atau isi High/Low/Close), lalu ketuk TRADE → pada level pilihan untuk mengirim SL & TP (1:2) otomatis ke Guard.\n3. JOURNAL: Salin teks screenshot MT5 lalu tempel di Tempel MT5 — Saldo, grafik & kalender otomatis sinkron.\n4. BACKUP: Gunakan Salin Backup di bagian bawah Riwayat MT5 sebelum pindah HP.' },
+          en: { t: '📖 VELTZ USER GUIDE', b: '1. GUARD: Enter Balance & Risk%, then calculate Safe Lot. After 1x SL, risk is auto-cut by 50%.\n2. LEVELS: Tap 📡 Sync Live (or enter High/Low/Close), then tap TRADE → on any level to auto-fill SL & TP (1:2) in Guard.\n3. JOURNAL: Copy text from your MT5 history screenshot and paste via Paste MT5 — Balance, charts & calendar auto-sync.\n4. BACKUP: Use Copy Backup at the bottom of MT5 History before switching devices.' },
+          ja: { t: '📖 VELTZ 使い方ガイド', b: '1. GUARD: 残高とリスク%を入力して適正ロットを計算。1回損切り後はリスクが自動50%削減されます。\n2. LEVELS: 📡 ライブ同期（または高値/安値入力）後、任意のレベルの TRADE → を押すとSLとTP(1:2)が自動入力されます。\n3. JOURNAL: MT5履歴スクショのテキストをMT5貼付に貼るだけで残高・グラフ・カレンダーが自動同期。\n4. BACKUP: 機種変更前に履歴下部のバックアップコピーでデータを安全に保存できます。' },
+          zh: { t: '📖 VELTZ 使用指南', b: '1. GUARD: 输入余额与风险%，计算安全手数。触发1次止损后风险自动减半。\n2. LEVELS: 点击 📡 实时同步（或手动输入高低点），点击任意点位的 TRADE → 自动向风控填入止损与止盈(1:2)。\n3. JOURNAL: 复制MT5截图文本并点击粘贴MT5，余额、图表与日历自动同步。\n4. BACKUP: 更换手机前请使用历史底部的复制备份保存数据。' },
+          ru: { t: '📖 ГИД ПО VELTZ', b: '1. GUARD: Введите баланс и риск% для расчета лота. После 1 SL риск снижается на 50%.\n2. LEVELS: Нажмите 📡 Sync Live (или введите High/Low/Close), затем TRADE → для автозаполнения SL и TP (1:2) в Guard.\n3. JOURNAL: Скопируйте текст скриншота MT5 в Вставить MT5 — баланс, графики и календарь обновятся сами.\n4. BACKUP: Используйте Копировать бэкап внизу истории перед сменой телефона.' },
+          es: { t: '📖 GUÍA DE VELTZ', b: '1. GUARD: Ingresa Balance y Riesgo% para calcular el lote seguro. Tras 1 SL el riesgo baja al 50%.\n2. LEVELS: Toca 📡 Sync Live (o ingresa High/Low/Close) y toca TRADE → en cualquier nivel para enviar SL y TP (1:2) a Guard.\n3. JOURNAL: Copia el texto de tu captura MT5 y pégalo en Pegar MT5 — Balance, gráficos y calendario se sincronizan.\n4. BACKUP: Usa Copiar Respaldo al final del historial antes de cambiar de teléfono.' }
+        };
+
+        var gd = gMap[langCode] || gMap.en;
+        var ov = el('div', 'position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999');
+        var box = el('div', 'width:100%;max-width:390px;background:' + bgCard + ';color:' + fgMain + ';border:1px solid ' + borderCol + ';border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 40px rgba(0,0,0,0.4)');
+        box.appendChild(el('div', 'font-size:13px;font-weight:900', gd.t));
+        box.appendChild(el('div', 'font-size:11px;line-height:1.6;white-space:pre-line;opacity:0.9', gd.b));
+        var bCls = el('button', 'align-self:flex-end;border:none;border-radius:10px;padding:8px 16px;font-size:11px;font-weight:800;cursor:pointer;background:#2563EB;color:#FFFFFF', 'OK');
+        bCls.onclick = function() { document.body.removeChild(ov); };
+        box.appendChild(bCls); ov.appendChild(box); document.body.appendChild(ov);
+      };
+      hdrRight.appendChild(btnGuide);
+
+    hdrRight.appendChild(btnTheme); hdrRight.appendChild(selLang); hdrRight.appendChild(clockBadge);
+    hdr.appendChild(hdrRight);
+    wrap.appendChild(hdr);
+
+    if (tab === 'guard') {
+      var newsAlert = getActiveNewsAlert(L);
+      if (newsAlert) {
+        wrap.appendChild(el('div', 'padding:10px 12px;border-radius:12px;background:rgba(239,68,68,0.18);border:1px solid #EF4444;color:#F87171;font-size:11px;font-weight:800;line-height:1.4',
+          L.nAlert + newsAlert + ' (±30m • +200 pts SL)'));
+
+      }
+            // Deteksi otomatis US Daylight Saving Time (Minggu ke-2 Maret s/d Minggu ke-1 November)
+      function isMarketDST(d) {
+        var yr = d.getUTCFullYear();
+        var mar1 = new Date(Date.UTC(yr, 2, 1)).getUTCDay();
+        var dstStart = Date.UTC(yr, 2, 8 + ((7 - mar1) % 7), 7, 0);
+        var nov1 = new Date(Date.UTC(yr, 10, 1)).getUTCDay();
+        var dstEnd = Date.UTC(yr, 10, 1 + ((7 - nov1) % 7), 6, 0);
+        var nowMs = d.getTime();
+        return nowMs >= dstStart && nowMs < dstEnd;
+      }
+
+      var nowDt = new Date();
+      var dstShift = (nowDt.getUTCMonth() >= 2 && nowDt.getUTCMonth() <= 9) ? -1 : 0;
+
+      var utcHr = nowDt.getUTCHours();
+      var off = L.off;
+
+      function fmtRange(uStart, uEnd) {
+        var s = (uStart + dstShift + 24) % 24;
+        var e = (uEnd + dstShift + 24) % 24;
+        var l1 = ('0' + ((s + off + 24) % 24)).slice(-2) + ':00';
+        var l2 = ('0' + ((e + off + 24) % 24)).slice(-2) + ':00';
+        return l1 + '–' + l2 + ' ' + L.tz;
+      }
+
+            var sAsia = (23 + dstShift + 24) % 24;
+      var sLon = (8 + dstShift + 24) % 24;
+      var sOvl = (13 + dstShift + 24) % 24;
+      var sNy = (16 + dstShift + 24) % 24;
+      var sRoll = (22 + dstShift + 24) % 24;
+
+      var sessTitle = L.sAsia + ' (' + fmtRange(23, 8) + ')';
+      var sessVol = L.vLow;
+      var sessDesc = L.dAsia;
+      var sessCol = '#60A5FA';
+
+      if (utcHr >= sLon && utcHr < sOvl) {
+        sessTitle = L.sLon + ' (' + fmtRange(8, 13) + ')';
+        sessVol = L.vHigh;
+        sessDesc = L.dLon;
+        sessCol = '#10B981';
+      } else if (utcHr >= sOvl && utcHr < sNy) {
+        sessTitle = L.sOvl + ' (' + fmtRange(13, 16) + ')';
+        sessVol = L.vMax;
+        sessDesc = L.dOvl;
+        sessCol = '#F59E0B';
+      } else if (utcHr >= sNy && utcHr < sRoll) {
+        sessTitle = L.sNy + ' (' + fmtRange(16, 22) + ')';
+        sessVol = L.vHigh;
+        sessDesc = L.dNy;
+        sessCol = '#10B981';
+      } else if (utcHr >= sRoll && utcHr < sAsia) {
+        sessTitle = L.sRoll + ' (' + fmtRange(22, 23) + ')';
+        sessVol = L.vRoll;
+        sessDesc = L.dRoll;
+        sessCol = '#EF4444';
+              var pairCur = String(getStr(KEYS.PAIR, 'XAUUSD')).toUpperCase();
+      var mCondCache = getStr('vz_live_cond_' + pairCur, '');
+      if (mCondCache) {
+        var mcParts = mCondCache.split('|');
+        if (mcParts.length === 3) {
+          var mIdx = parseInt(mcParts[0], 10);
+          var mPct = mcParts[1];
+          var mDict = {
+            id: ['💤 LIVE [' + pairCur + ']: SIDEWAYS / CHOPPY (' + mPct + '%) — Hindari tengah range', '⚡ LIVE [' + pairCur + ']: VOLATILE / TRENDING (' + mPct + '%) — Waspada slippage, jaga SL', '📊 LIVE [' + pairCur + ']: NORMAL FLOW (' + mPct + '%) — Ikuti struktur SNR & plan'],
+            en: ['💤 LIVE [' + pairCur + ']: SIDEWAYS / CHOPPY (' + mPct + '%) — Avoid mid-range entries', '⚡ LIVE [' + pairCur + ']: VOLATILE / TRENDING (' + mPct + '%) — Watch slippage, widen SL', '📊 LIVE [' + pairCur + ']: NORMAL FLOW (' + mPct + '%) — Follow SNR & plan'],
+            ja: ['💤 LIVE [' + pairCur + ']: レンジ / チョッピー (' + mPct + '%) — レンジ中央のエントリー注意', '⚡ LIVE [' + pairCur + ']: 高ボラ / トレンド (' + mPct + '%) — スリッページ注意・SL余裕を', '📊 LIVE [' + pairCur + ']: 通常フロー (' + mPct + '%) — SNRと計画通りに対応'],
+            zh: ['💤 LIVE [' + pairCur + ']: 震荡 / 窄幅整理 (' + mPct + '%) — 避免区间中部开仓', '⚡ LIVE [' + pairCur + ']: 高波动 / 趋势爆发 (' + mPct + '%) — 注意滑点并放宽止损', '📊 LIVE [' + pairCur + ']: 正常波动 (' + mPct + '%) — 遵循支撑阻力与计划'],
+            ru: ['💤 LIVE [' + pairCur + ']: ФЛЭТ / БОКОВИК (' + mPct + '%) — Избегайте входа в середине', '⚡ LIVE [' + pairCur + ']: ВОЛАТИЛЬНОСТЬ / ТРЕНД (' + mPct + '%) — Риск проскальзывания', '📊 LIVE [' + pairCur + ']: НОРМАЛЬНЫЙ РЫНОК (' + mPct + '%) — Следуйте SNR и плану'],
+            es: ['💤 LIVE [' + pairCur + ']: LATERAL / CHOPPY (' + mPct + '%) — Evita entrar en medio del rango', '⚡ LIVE [' + pairCur + ']: VOLÁTIL / TENDENCIA (' + mPct + '%) — Cuidado con slippage, ajusta SL', '📊 LIVE [' + pairCur + ']: FLUJO NORMAL (' + mPct + '%) — Sigue estructura SNR y plan']
+          };
+          var mArr = mDict[langCode] || mDict.en;
+          sessDesc = mArr[mIdx] || sessDesc;
+          sessCol = mIdx === 0 ? '#F59E0B' : (mIdx === 1 ? '#EF4444' : '#10B981');
+        }
+      }
+      if (!window['_vzFetch_' + pairCur]) {
+        window['_vzFetch_' + pairCur] = true;
+                 var dot = String.fromCharCode(46);
+        var uBtc = 'https://api' + dot + 'binance' + dot + 'com/api/v3/ticker/24hr?symbol=BTCUSDT';
+        var uXau = 'https://api' + dot + 'gold-api' + dot + 'com/price/XAU';
+        var uFx  = 'https://open' + dot + 'er-api' + dot + 'com/v6/latest/USD';
+        var mUrl = pairCur.indexOf('BTC') !== -1 ? uBtc : (pairCur.indexOf('XAU') !== -1 ? uXau : uFx);
+       
+                   
+        fetch(mUrl).then(function(r) { return r.json(); }).then(function(d) {
+          var chg = 0;
+          if (pairCur.indexOf('BTC') !== -1 && d.priceChangePercent) {
+            chg = Math.abs(parseFloat(d.priceChangePercent));
+          } else if (pairCur.indexOf('XAU') !== -1 && d.price) {
+            var refH = parseFloat(getStr(KEYS.LVL_H, '0')) || 0, refL = parseFloat(getStr(KEYS.LVL_L, '0')) || 0;
+            chg = (refH > refL && refL > 0) ? ((refH - refL) / refL) * 100 : 0.75;
+          } else if (d && d.rates) {
+            var curR = pairCur === 'USDJPY' ? d.rates.JPY : (pairCur === 'EURUSD' ? 1 / d.rates.EUR : d.rates.JPY / d.rates.GBP);
+            var prevR = parseFloat(getStr('vz_prev_rate_' + pairCur, String(curR))) || curR;
+            setVal('vz_prev_rate_' + pairCur, String(curR));
+            chg = prevR > 0 ? (Math.abs(curR - prevR) / prevR) * 100 * 25 : 0.55;
+          }
+          var idx = chg < 0.45 ? 0 : (chg > 1.85 ? 1 : 2);
+          var newVal = idx + '|' + chg.toFixed(2) + '|' + Date.now();
+          if (newVal !== mCondCache) { setVal('vz_live_cond_' + pairCur, newVal); renderApp(); }
+        }).catch(function() {});
+      }
+
+      }
+
+
+      var sessCard = el('div', 'padding:11px 14px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:3px');
+      var sTop = el('div', 'display:flex;justify-content:space-between;align-items:center');
+      sTop.appendChild(el('span', 'font-size:11px;font-weight:900;color:' + sessCol, sessTitle));
+      sTop.appendChild(el('span', 'font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(148,163,184,0.12);color:' + sessCol, sessVol));
+      sessCard.appendChild(sTop);
+      sessCard.appendChild(el('div', 'font-size:10px;opacity:0.78', sessDesc));
+      wrap.appendChild(sessCard);
+
+
+      var trades = loadTrades();
+      var now = new Date();
+      var todayStr = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2) + '-' + ('0' + now.getDate()).slice(-2);
+      var todayLoss = 0;
+      for (var t = 0; t < trades.length; t++) {
+        var tr = trades.slice(t, t + 1).pop();
+        if (tr.date === todayStr && tr.type === 'LOSS') todayLoss++;
+      }
+
+      if (todayLoss >= 2) {
+        wrap.appendChild(el('div', 'padding:10px 12px;border-radius:12px;background:rgba(239,68,68,0.18);border:1px solid #EF4444;color:#F87171;font-size:11px;font-weight:800',
+          '🛑 COOLDOWN SHIELD: Sudah ' + todayLoss + 'x SL hari ini. Istirahat untuk cegah Revenge Trading!'));
+      } else if (todayLoss === 1) {
+        wrap.appendChild(el('div', 'padding:10px 12px;border-radius:12px;background:rgba(245,158,11,0.18);border:1px solid #F59E0B;color:#FBBF24;font-size:11px;font-weight:800',
+         L.dynPen
+ ));
+      }
+
+      var bal = getNum(KEYS.BAL, 1740);
+      var pair = getStr(KEYS.PAIR, 'XAUUSD');
+      var baseRisk = getNum(KEYS.RISK, 1);
+      var effRisk = todayLoss === 1 ? (baseRisk * 0.5) : baseRisk;
+      var sl = getNum(KEYS.SL, 250);
+      var rr = getNum(KEYS.RR, 2.0);
+      var tp = Math.round(sl * rr);
+
+      var cardBal = el('div', 'padding:12px 14px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
+      cardBal.appendChild(el('span', 'font-size:11px;font-weight:800;opacity:0.75', L.bal));
+      var inpBal = el('input', 'width:130px;text-align:right;border:none;background:transparent;color:' + fgMain + ';font-size:16px;font-weight:900;outline:none');
+      inpBal.type = 'number'; inpBal.step = 'any'; inpBal.value = bal;
+      inpBal.onchange = function() { setVal(KEYS.BAL, inpBal.value); renderApp(); };
+      cardBal.appendChild(inpBal);
+      wrap.appendChild(cardBal);
+
+      var cardPair = el('div', 'padding:12px 14px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
+      cardPair.appendChild(el('span', 'font-size:11px;font-weight:800;opacity:0.75', L.pair));
+      var selPair = el('select', 'border:none;background:transparent;color:' + fgMain + ';font-size:14px;font-weight:900;outline:none');
+      var pList = new Array('XAUUSD', 'BTCUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'GBPJPY');
+      for (var p = 0; p < pList.length; p++) {
+        var pn = pList.slice(p, p + 1).pop();
+        var op = document.createElement('option');
+        op.value = pn; op.textContent = pn; op.style.color = '#0F172A';
+        if (pn === pair) op.selected = true;
+        selPair.appendChild(op);
+      }
+      selPair.onchange = function() { setVal(KEYS.PAIR, selPair.value); renderApp(); };
+      cardPair.appendChild(selPair);
+      wrap.appendChild(cardPair);
+
+      var grid3 = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px');
+
+      var bRisk = el('div', 'padding:10px 12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol);
+      bRisk.appendChild(el('div', 'font-size:9px;font-weight:800;opacity:0.65;margin-bottom:4px', L.risk));
+      var inpR = el('input', 'width:100%;border:none;background:transparent;color:' + fgMain + ';font-size:16px;font-weight:900;outline:none');
+      inpR.type = 'number'; inpR.step = 'any'; inpR.value = baseRisk;
+      inpR.onchange = function() { setVal(KEYS.RISK, inpR.value); renderApp(); };
+      bRisk.appendChild(inpR);
+
+      var bSl = el('div', 'padding:10px 12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol);
+      bSl.appendChild(el('div', 'font-size:9px;font-weight:800;opacity:0.65;margin-bottom:4px', L.sl));
+      var inpS = el('input', 'width:100%;border:none;background:transparent;color:' + fgMain + ';font-size:16px;font-weight:900;outline:none');
+      inpS.type = 'number'; inpS.value = sl;
+      inpS.onchange = function() { setVal(KEYS.SL, inpS.value); renderApp(); };
+      bSl.appendChild(inpS);
+
+      var bTp = el('div', 'padding:10px 12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol);
+      var tpTop = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-bottom:4px');
+      tpTop.appendChild(el('span', 'font-size:9px;font-weight:800;opacity:0.65', L.tp));
+      var rrBtn = el('span', 'font-size:10px;font-weight:900;color:#60A5FA;cursor:pointer', '1:' + rr.toFixed(1) + ' ▾');
+      rrBtn.onclick = function() {
+        var nxt = 1.0;
+        for (var r = 0; r < RR_STEPS.length; r++) {
+          if (Math.abs(RR_STEPS.slice(r, r + 1).pop() - rr) < 0.05) {
+            nxt = RR_STEPS.slice((r + 1) % RR_STEPS.length, ((r + 1) % RR_STEPS.length) + 1).pop();
+            break;
+          }
+        }
+        setVal(KEYS.RR, nxt);
+        renderApp();
+      };
+      tpTop.appendChild(rrBtn);
+      bTp.appendChild(tpTop);
+      bTp.appendChild(el('div', 'font-size:16px;font-weight:900', String(tp)));
+
+      grid3.appendChild(bRisk); grid3.appendChild(bSl); grid3.appendChild(bTp);
+      wrap.appendChild(grid3);
+
+      var cCard = el('div', 'padding:12px 14px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:700');
+      var rA = el('label', 'display:flex;align-items:center;gap:8px;cursor:pointer');
+      var cb1 = document.createElement('input'); cb1.type = 'checkbox'; cb1.checked = chk1;
+      cb1.onchange = function() { chk1 = cb1.checked; renderApp(); };
+      rA.appendChild(cb1); rA.appendChild(document.createTextNode(L.c1));
+
+      var rB = el('label', 'display:flex;align-items:center;gap:8px;cursor:pointer');
+      var cb2 = document.createElement('input'); cb2.type = 'checkbox'; cb2.checked = chk2;
+      cb2.onchange = function() { chk2 = cb2.checked; renderApp(); };
+      rB.appendChild(cb2); rB.appendChild(document.createTextNode(L.c2));
+
+      cCard.appendChild(rA); cCard.appendChild(rB);
+      wrap.appendChild(cCard);
+
+      var ptVal = pair === 'BTCUSD' ? 0.01 : 1.0;
+      var lot = Math.max(0.01, Math.floor(((bal * (effRisk / 100)) / (sl * ptVal)) * 100) / 100);
+      var lossUsd = (lot * sl * ptVal).toFixed(2);
+      var winUsd = (lot * tp * ptVal).toFixed(2);
+      var ready = chk1 && chk2;
+
+            var lotCard = el('div', 'padding:14px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + (ready ? '#10B981' : borderCol) + ';display:flex;justify-content:space-between;align-items:center');
+      var lLeft = el('div');
+      lLeft.appendChild(el('div', 'font-size:10px;font-weight:800;opacity:0.7', L.lot + ' (' + effRisk + '%)'));
+      lLeft.appendChild(el('div', 'font-size:30px;font-weight:900;color:#10B981;margin:2px 0', lot.toFixed(2)));
+      lLeft.appendChild(el('div', 'font-size:11px;font-weight:700;opacity:0.85', 'Loss: -$' + lossUsd + ' | TP: +$' + winUsd + ' USD'));
+
+      var btnReady = el('button', 'padding:10px 14px;border-radius:12px;border:none;font-size:11px;font-weight:900;background:' + (ready ? '#10B981' : 'rgba(148,163,184,0.2)') + ';color:' + (ready ? '#fff' : fgMain), ready ? L.ready : L.lock);
+      lotCard.appendChild(lLeft); lotCard.appendChild(btnReady);
+      wrap.appendChild(lotCard);
+    }
+
+    else if (tab === 'levels') {
+      var entry = getNum(KEYS.ENTRY, 3595.00);
+      var high = getNum(KEYS.HIGH, 3640.35);
+      var low = getNum(KEYS.LOW, 3568.55);
+      var close = getNum(KEYS.CLOSE, 3594.37);
+
+      var topRow = el('div', 'display:grid;grid-template-columns:1fr 1.2fr;gap:8px');
+      var bP = el('div', 'padding:10px 12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol);
+      bP.appendChild(el('div', 'font-size:9px;font-weight:800;opacity:0.65;margin-bottom:4px', L.lvlPair));
+      bP.appendChild(el('div', 'font-size:15px;font-weight:900', getStr(KEYS.PAIR, 'XAUUSD')));
+
+      var bE = el('div', 'padding:10px 12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol);
+      bE.appendChild(el('div', 'font-size:9px;font-weight:800;opacity:0.65;margin-bottom:4px', L.lvlEntry));
+      var inpE = el('input', 'width:100%;border:none;background:transparent;color:' + fgMain + ';font-size:15px;font-weight:900;outline:none');
+      inpE.type = 'number'; inpE.step = 'any'; inpE.value = entry;
+      inpE.onchange = function() { setVal(KEYS.ENTRY, inpE.value); renderApp(); };
+      bE.appendChild(inpE);
+
+      topRow.appendChild(bP); topRow.appendChild(bE);
+      wrap.appendChild(topRow);
+
+      var hlcRow = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px');
+      var hlcDefs = new Array(
+        { lbl: 'HIGH', val: high, key: KEYS.HIGH },
+        { lbl: 'LOW', val: low, key: KEYS.LOW },
+        { lbl: 'CLOSE (D1)', val: close, key: KEYS.CLOSE }
+      );
+      for (var h = 0; h < hlcDefs.length; h++) {
+        (function(item) {
+          var box = el('div', 'padding:10px 12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol);
+          box.appendChild(el('div', 'font-size:9px;font-weight:800;opacity:0.65;margin-bottom:4px', item.lbl));
+          var inp = el('input', 'width:100%;border:none;background:transparent;color:' + fgMain + ';font-size:14px;font-weight:900;outline:none');
+          inp.type = 'number'; inp.step = 'any'; inp.value = item.val;
+          inp.onchange = function() { setVal(item.key, inp.value); renderApp(); };
+          box.appendChild(inp);
+          hlcRow.appendChild(box);
+        })(hlcDefs.slice(h, h + 1).pop());
+      }
+      wrap.appendChild(hlcRow);
+
+            var tfSel = getStr('vz_lvl_tf', 'D1');
+      var tfBar = el('div', 'display:flex;gap:6px;align-items:center;justify-content:space-between');
+      var tfLeft = el('div', 'display:flex;gap:5px');
+      var tfList = new Array('D1', 'H4', 'H1', 'M15');
+      for (var ti = 0; ti < tfList.length; ti++) {
+        (function(tfCode) {
+          var isTf = tfSel === tfCode;
+          var tb = el('button', 'border:none;border-radius:8px;padding:6px 10px;font-size:10px;font-weight:900;cursor:pointer;background:' + (isTf ? '#2563EB' : bgCard) + ';color:' + (isTf ? '#FFFFFF' : fgMain) + ';border:1px solid ' + borderCol, tfCode);
+          tb.onclick = function() { setVal('vz_lvl_tf', tfCode); renderApp(); };
+          tfLeft.appendChild(tb);
+        })(tfList.slice(ti, ti + 1).pop());
+      }
+      var syncLbl = { id: '📡 Sync Live', en: '📡 Sync Live', ja: '📡 ライブ同期', zh: '📡 实时同步', ru: '📡 Синхр. Live', es: '📡 Sinc. Live' };
+      var btnSync = el('button', 'border:none;border-radius:8px;padding:6px 11px;font-size:10px;font-weight:900;cursor:pointer;background:rgba(16,185,129,0.16);color:#10B981;border:1px solid rgba(16,185,129,0.35)', syncLbl[langCode] || '📡 Sync Live');
+      btnSync.onclick = function() {
+        var pNow = String(getStr(KEYS.PAIR, 'XAUUSD')).toUpperCase();
+        var tfMapY = { D1: '1d', H4: '1h', H1: '1h', M15: '15m' };
+        var tfMapB = { D1: '1d', H4: '4h', H1: '1h', M15: '15m' };
+        vzToast('Syncing ' + pNow + ' (' + tfSel + ')...', false);
+        if (pNow.indexOf('BTC') !== -1) {
+          fetch('https://binance.com' + (tfMapB[tfSel] || '1d') + '&limit=24')
+            .then(function(r) { return r.json(); })
+            .then(function(kl) {
+              if (!kl || kl.length < 3) return;
+              var cur = kl[kl.length - 1], prev = kl[kl.length - 2];
+              var hi = parseFloat(prev[2]), lo = parseFloat(prev[3]), cl = parseFloat(prev[4]), en = parseFloat(cur[4]);
+              var asiaHi = 0, asiaLo = 999999999;
+              for (var k = Math.max(0, kl.length - 8); k < kl.length; k++) {
+                var kh = parseFloat(kl[k][2]), klw = parseFloat(kl[k][3]);
+                if (kh > asiaHi) asiaHi = kh;
+                if (klw < asiaLo) asiaLo = klw;
+              }
+              setVal(KEYS.LVL_E, en.toFixed(2)); setVal(KEYS.LVL_H, hi.toFixed(2));
+              setVal(KEYS.LVL_L, lo.toFixed(2)); setVal(KEYS.LVL_C, cl.toFixed(2));
+              setVal('vz_asia_h', asiaHi.toFixed(2)); setVal('vz_asia_l', asiaLo.toFixed(2));
+              setVal('vz_cur_h', parseFloat(cur[2]).toFixed(2)); setVal('vz_cur_l', parseFloat(cur[3]).toFixed(2));
+              renderApp(); vzToast(pNow + ' ' + tfSel + ' synced!', false);
+            }).catch(function() { vzToast('Offline / Sync failed', true); });
+        } else {
+          var yMap = { XAUUSD: 'GC=F', USDJPY: 'JPY=X', GBPJPY: 'GBPJPY=X', EURUSD: 'EURUSD=X' };
+          var ySym = yMap[pNow] || 'GC=F';
+          var dec = pNow.indexOf('JPY') !== -1 ? 3 : (pNow.indexOf('XAU') !== -1 ? 2 : 5);
+          fetch('https://yahoo.com' + encodeURIComponent(ySym) + '?interval=' + (tfMapY[tfSel] || '1d') + '&range=5d')
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+              var q = res.chart.result[0].indicators.quote[0];
+              var n = q.close.length;
+              if (n < 3) return;
+              var iCur = n - 1; while (iCur > 0 && q.close[iCur] === null) iCur--;
+              var iPrev = iCur - 1; while (iPrev > 0 && q.high[iPrev] === null) iPrev--;
+              var hi = q.high[iPrev], lo = q.low[iPrev], cl = q.close[iPrev], en = q.close[iCur];
+              var asiaHi = 0, asiaLo = 999999999;
+              for (var k = Math.max(0, iCur - 8); k <= iCur; k++) {
+                if (q.high[k] && q.high[k] > asiaHi) asiaHi = q.high[k];
+                if (q.low[k] && q.low[k] < asiaLo) asiaLo = q.low[k];
+              }
+              setVal(KEYS.LVL_E, en.toFixed(dec)); setVal(KEYS.LVL_H, hi.toFixed(dec));
+              setVal(KEYS.LVL_L, lo.toFixed(dec)); setVal(KEYS.LVL_C, cl.toFixed(dec));
+              setVal('vz_asia_h', asiaHi.toFixed(dec)); setVal('vz_asia_l', asiaLo.toFixed(dec));
+              setVal('vz_cur_h', (q.high[iCur] || en).toFixed(dec)); setVal('vz_cur_l', (q.low[iCur] || en).toFixed(dec));
+              renderApp(); vzToast(pNow + ' ' + tfSel + ' synced!', false);
+            }).catch(function() { vzToast('Offline / Sync failed', true); });
+        }
+      };
+      tfBar.appendChild(tfLeft); tfBar.appendChild(btnSync);
+      wrap.appendChild(tfBar);
+      var pStr = String(getStr(KEYS.PAIR, 'XAUUSD')).toUpperCase();
+      var mult = pStr.indexOf('JPY') !== -1 ? 100 : (pStr.indexOf('XAU') !== -1 ? 10 : (pStr.indexOf('BTC') !== -1 ? 1 : 10000));
+
+      var rng = Math.abs(high - low);
+      var eq = (high + low) / 2;
+      var pp = (high + low + close) / 3;
+      var r1 = (2 * pp) - low;
+      var s1 = (2 * pp) - high;
+      var r2 = pp + rng;
+      var s2 = pp - rng;
+      var poc = (eq + pp) / 2;
+      var vwap = (high + low + close + entry) / 4;
+      var ob = rng * 0.15;
+      var f382 = high - (rng * 0.382);
+      var f618 = high - (rng * 0.618);
+      var f705 = high - (rng * 0.705);
+      var asiaH = parseFloat(getStr('vz_asia_h', '0')) || high;
+      var asiaL = parseFloat(getStr('vz_asia_l', '0')) || low;
+      var curH = parseFloat(getStr('vz_cur_h', '0')) || entry;
+      var curL = parseFloat(getStr('vz_cur_l', '0')) || entry;
+      var adrUsed = rng > 0 ? Math.min(150, Math.round((Math.abs(curH - curL) / rng) * 100)) : 0;
+
+      // DETEKTOR KONDISI MARKET & LIQUIDITY SWEEP (6 BAHASA)
+      var isBearSweep = curH > high && entry < high;
+      var isBullSweep = curL < low && entry > low;
+      var condMap = {
+        id: isBearSweep ? '🪤 BEARISH LIQUIDITY SWEEP (PDH Tersapu)' : (isBullSweep ? '🪤 BULLISH LIQUIDITY SWEEP (PDL Tersapu)' : (adrUsed > 85 ? '⚡ VOLATILE / ADR PENUH (' + adrUsed + '%)' : (adrUsed < 35 ? '💤 SIDEWAYS / CHOPPY (' + adrUsed + '% ADR)' : '📊 NORMAL EXPANSION (' + adrUsed + '% ADR)'))),
+        en: isBearSweep ? '🪤 BEARISH LIQUIDITY SWEEP (High Swept)' : (isBullSweep ? '🪤 BULLISH LIQUIDITY SWEEP (Low Swept)' : (adrUsed > 85 ? '⚡ VOLATILE / ADR EXHAUSTED (' + adrUsed + '%)' : (adrUsed < 35 ? '💤 SIDEWAYS / CHOPPY (' + adrUsed + '% ADR)' : '📊 NORMAL EXPANSION (' + adrUsed + '% ADR)'))),
+        ja: isBearSweep ? '🪤 弱気リクイディティ・スイープ (高値狩り)' : (isBullSweep ? '🪤 強気リクイディティ・スイープ (安値狩り)' : (adrUsed > 85 ? '⚡ 高ボラティリティ / ADR到達 (' + adrUsed + '%)' : (adrUsed < 35 ? '💤 レンジ / チョッピー (' + adrUsed + '% ADR)' : '📊 通常エクスパンション (' + adrUsed + '% ADR)'))),
+        zh: isBearSweep ? '🪤 看跌流动性猎取 (扫高点回落)' : (isBullSweep ? '🪤 看涨流动性猎取 (扫低点反弹)' : (adrUsed > 85 ? '⚡ 高波动 / 日均波幅耗尽 (' + adrUsed + '%)' : (adrUsed < 35 ? '💤 震荡 / 窄幅整理 (' + adrUsed + '% ADR)' : '📊 正常波动区间 (' + adrUsed + '% ADR)'))),
+        ru: isBearSweep ? '🪤 МЕДВЕЖИЙ СВИП ЛИКВИДНОСТИ (Снос High)' : (isBullSweep ? '🪤 БЫЧИЙ СВИП ЛИКВИДНОСТИ (Снос Low)' : (adrUsed > 85 ? '⚡ ВОЛАТИЛЬНОСТЬ / ADR ИСЧЕРПАН (' + adrUsed + '%)' : (adrUsed < 35 ? '💤 ФЛЭТ / БОКОВИК (' + adrUsed + '% ADR)' : '📊 НОРМАЛЬНОЕ РАСШИРЕНИЕ (' + adrUsed + '% ADR)'))),
+        es: isBearSweep ? '🪤 BARRIDO BAJISTA DE LIQUIDEZ (High)' : (isBullSweep ? '🪤 BARRIDO ALCISTA DE LIQUIDEZ (Low)' : (adrUsed > 85 ? '⚡ VOLÁTIL / ADR AGOTADO (' + adrUsed + '%)' : (adrUsed < 35 ? '💤 LATERAL / RANGO ESTRECHO (' + adrUsed + '% ADR)' : '📊 EXPANSIÓN NORMAL (' + adrUsed + '% ADR)')))
+      };
+      var condCol = (isBearSweep || isBullSweep || adrUsed > 85) ? '#EF4444' : (adrUsed < 35 ? '#F59E0B' : '#10B981');
+      wrap.appendChild(el('div', 'padding:8px 12px;border-radius:12px;font-size:10px;font-weight:900;background:' + bgCard + ';border:1px solid ' + borderCol + ';border-left:4px solid ' + condCol + ';color:' + condCol, condMap[langCode] || condMap.en));
+
+      // KALKULATOR TP & RASIO R:R OTOMATIS
+      var tpTarget = parseFloat(getStr('vz_lvl_tp', '0')) || 0;
+      var slPipsCur = parseFloat(getStr(KEYS.SL, '0')) || 0;
+      if (tpTarget > 0 && entry > 0 && slPipsCur > 0) {
+        var tpPips = Math.round(Math.abs(tpTarget - entry) * mult);
+        var rrVal = (tpPips / slPipsCur).toFixed(2);
+        var rrGood = parseFloat(rrVal) >= 1.5;
+        var rrLbl = { id: '⚖️ R:R 1 : ' + rrVal + (rrGood ? ' • SETUP VALID' : ' • R:R RENDAH'), en: '⚖️ R:R 1 : ' + rrVal + (rrGood ? ' • VALID SETUP' : ' • LOW R:R'), ja: '⚖️ R:R 1 : ' + rrVal + (rrGood ? ' • 有効セットアップ' : ' • R:R 低い'), zh: '⚖️ 盈亏比 1 : ' + rrVal + (rrGood ? ' • 有效计划' : ' • 盈亏比偏低'), ru: '⚖️ R:R 1 : ' + rrVal + (rrGood ? ' • ВАЛИДНЫЙ СЕТАП' : ' • НИЗКИЙ R:R'), es: '⚖️ R:R 1 : ' + rrVal + (rrGood ? ' • SETUP VÁLIDO' : ' • R:R BAJO') };
+        var rrBar = el('div', 'padding:8px 12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:900;background:' + (rrGood ? 'rgba(16,185,129,0.14)' : 'rgba(239,68,68,0.14)') + ';color:' + (rrGood ? '#10B981' : '#EF4444'));
+        rrBar.appendChild(el('span', '', (rrLbl[langCode] || rrLbl.en) + ' (TP: ' + tpTarget.toFixed(2) + ')'));
+        var bClrTp = el('button', 'border:none;background:transparent;color:inherit;font-weight:900;cursor:pointer', '✕');
+        bClrTp.onclick = function() { setVal('vz_lvl_tp', '0'); renderApp(); };
+        rrBar.appendChild(bClrTp);
+        wrap.appendChild(rrBar);
+      }
+
+            // VISUAL LIVE INSTITUTIONAL CHART (SVG)
+      var chartCard = el('div', 'padding:10px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:6px');
+      var cHdr = el('div', 'display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:900');
+      var cTitle = { id: '📊 JEJAK INSTITUSIONAL (' + tfSel + ')', en: '📊 INSTITUTIONAL MAP (' + tfSel + ')', ja: '📊 機関投資家マップ (' + tfSel + ')', zh: '📊 机构足迹图 (' + tfSel + ')', ru: '📊 КАРТА ЛИКВИДНОСТИ (' + tfSel + ')', es: '📊 MAPA INSTITUCIONAL (' + tfSel + ')' };
+      cHdr.appendChild(el('span', 'opacity:0.8', cTitle[langCode] || cTitle.en));
+      cHdr.appendChild(el('span', 'color:#10B981', '● LIVE ' + entry.toFixed(2)));
+      chartCard.appendChild(cHdr);
+
+      var topMax = Math.max(high, curH, entry) + (rng * 0.08 || 1);
+      var botMin = Math.min(low, curL, entry) - (rng * 0.08 || 1);
+      var spanY = Math.max(0.0001, topMax - botMin);
+      function mapY(val) { return Math.round(14 + ((topMax - val) / spanY) * 102); }
+
+      var yPdh = mapY(high), yPdl = mapY(low), yObTop = mapY(high - ob), yObBot = mapY(low + ob);
+      var yVwap = mapY(vwap), yF618 = mapY(f618), yEnt = mapY(entry), yCurH = mapY(curH), yCurL = mapY(curL);
+
+            var svgParts = new Array(
+        '<svg viewBox="0 0 320 130" style="width:100%;height:130px;display:block;border-radius:10px;background:' + (isDark ? 'rgba(15,23,42,0.65)' : 'rgba(241,245,249,0.85)') + '">',
+        '<rect x="6" y="' + yPdh + '" width="232" height="' + Math.max(6, yObTop - yPdh) + '" fill="rgba(239,68,68,0.18)" />',
+        '<rect x="6" y="' + yObBot + '" width="232" height="' + Math.max(6, yPdl - yObBot) + '" fill="rgba(16,185,129,0.18)" />',
+        '<line x1="6" y1="' + yPdh + '" x2="238" y2="' + yPdh + '" stroke="#EF4444" stroke-width="1.2" />',
+        '<text x="242" y="' + (yPdh + 3) + '" fill="#EF4444" font-size="8" font-weight="bold">PDH ' + high.toFixed(2) + '</text>',
+        '<line x1="6" y1="' + yVwap + '" x2="238" y2="' + yVwap + '" stroke="#38BDF8" stroke-width="1" stroke-dasharray="3,2" />',
+        '<text x="242" y="' + (yVwap + 3) + '" fill="#38BDF8" font-size="8" font-weight="bold">VWAP ' + vwap.toFixed(2) + '</text>',
+        '<line x1="6" y1="' + yF618 + '" x2="238" y2="' + yF618 + '" stroke="#F59E0B" stroke-width="1" stroke-dasharray="2,2" />',
+        '<text x="242" y="' + (yF618 + 3) + '" fill="#F59E0B" font-size="8" font-weight="bold">F61.8 ' + f618.toFixed(2) + '</text>',
+        '<line x1="6" y1="' + yPdl + '" x2="238" y2="' + yPdl + '" stroke="#10B981" stroke-width="1.2" />',
+        '<text x="242" y="' + (yPdl + 3) + '" fill="#10B981" font-size="8" font-weight="bold">PDL ' + low.toFixed(2) + '</text>',
+             '<line x1="60" y1="' + yPdh + '" x2="60" y2="' + yPdl + '" stroke="#94A3B8" stroke-width="1.5" />',
+
+             '<line x1="145" y1="' + yCurH + '" x2="145" y2="' + yCurL + '" stroke="' + (entry >= close ? '#10B981' : '#EF4444') + '" stroke-width="2" />',
+
+             '<line x1="6" y1="' + yEnt + '" x2="238" y2="' + yEnt + '" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="4,2" />',
+
+        '<rect x="137" y="' + Math.min(yEnt, mapY(close)) + '" width="16" height="' + Math.max(6, Math.abs(yEnt - mapY(close))) + '" rx="2" fill="' + (entry >= close ? '#10B981' : '#EF4444') + '" />',
+        '<line x1="6" y1="' + yEnt + '" x2="238" y2="' + yEnt + '" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="4,2" />',
+        '<circle cx="195" cy="' + yEnt + '" r="3.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.2" />',
+        '<text x="242" y="' + (yEnt + 3) + '" fill="' + (isDark ? '#FFFFFF' : '#0F172A') + '" font-size="8" font-weight="bold">NOW ' + entry.toFixed(2) + '</text>',
+        ((isBearSweep || isBullSweep) ? '<text x="12" y="12" fill="#EF4444" font-size="8" font-weight="bold">🪤 LIQUIDITY SWEEP</text>' : ''),
+        '</svg>'
+      );
+      var svgMap = el('div');
+      svgMap.innerHTML = svgParts.join('');
+
+      chartCard.appendChild(svgMap);
+      wrap.appendChild(chartCard);
+
+      // DAFTAR 8 LEVEL BERSIH 1 BARIS SEJAJAR
+      var lvlCard = el('div', 'padding:12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:4px');
+      var lHdr = el('div', 'display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;margin-bottom:4px');
+      var hdrMap = { id: 'LEVEL UTAMA & ZONA OB (' + tfSel + ')', en: 'KEY LEVELS & OB ZONES (' + tfSel + ')', ja: '主要ライン & OBゾーン (' + tfSel + ')', zh: '关键点位与订单块 (' + tfSel + ')', ru: 'КЛЮЧЕВЫЕ УРОВНИ И OB (' + tfSel + ')', es: 'NIVELES CLAVE Y ZONAS OB (' + tfSel + ')' };
+      var zoneMap = entry > eq ? { id: 'PREMIUM ZONE 🔴', en: 'PREMIUM ZONE 🔴', ja: 'プレミアム圏 🔴', zh: '溢价区 🔴', ru: 'ПРЕМИУМ ЗОНА 🔴', es: 'ZONA PREMIUM 🔴' } : { id: 'DISCOUNT ZONE 🟢', en: 'DISCOUNT ZONE 🟢', ja: 'ディスカウント圏 🟢', zh: '折价区 🟢', ru: 'ЗОНА ДИСКОНТА 🟢', es: 'ZONA DESCUENTO 🟢' };
+      lHdr.appendChild(el('span', 'opacity:0.7', hdrMap[langCode] || hdrMap.en));
+      lHdr.appendChild(el('span', 'color:' + (entry > eq ? '#EF4444' : '#10B981'), zoneMap[langCode] || zoneMap.en));
+      lvlCard.appendChild(lHdr);
+
+      var rows = new Array(
+        { name: 'PDH / Resistance', val: high.toFixed(2), slRef: high },
+        { name: 'Supply / Bearish OB', val: (high - ob).toFixed(2) + ' – ' + high.toFixed(2), slRef: high },
+        { name: 'Asia Session High', val: asiaH.toFixed(2), slRef: asiaH },
+        { name: 'VWAP / Pivot (PP)', val: vwap.toFixed(2) + ' / ' + pp.toFixed(2), slRef: vwap },
+        { name: 'Fibo 61.8% – 70.5%', val: f618.toFixed(2) + ' – ' + f705.toFixed(2), slRef: f618 },
+        { name: 'Asia Session Low', val: asiaL.toFixed(2), slRef: asiaL },
+        { name: 'Demand / Bullish OB', val: low.toFixed(2) + ' – ' + (low + ob).toFixed(2), slRef: low },
+        { name: 'PDL / Support', val: low.toFixed(2), slRef: low }
+      );
+
+      for (var rw = 0; rw < rows.length; rw++) {
+        (function(item) {
+          var rowEl = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid ' + borderCol + ';gap:6px');
+          var leftBox = el('div', 'display:flex;align-items:center;gap:6px;min-width:0');
+          leftBox.appendChild(el('span', 'font-size:11px;font-weight:700;white-space:nowrap', item.name));
+          if (item.slRef && entry > 0) {
+            var pips = Math.max(10, Math.round(Math.abs(entry - item.slRef) * mult));
+            var isSellSl = item.slRef > entry;
+            var btnSl = el('button', 'border:none;border-radius:6px;padding:2px 6px;font-size:9px;font-weight:900;cursor:pointer;white-space:nowrap;background:' + (isSellSl ? 'rgba(239,68,68,0.14)' : 'rgba(16,185,129,0.14)') + ';color:' + (isSellSl ? '#EF4444' : '#10B981'), (isSellSl ? 'SELL' : 'BUY') + ' ' + pips + 'p →');
+            btnSl.onclick = function() {
+              setVal(KEYS.SL, String(pips));
+              setVal(KEYS.TAB, 'guard');
+              renderApp();
+              vzToast((isSellSl ? 'SELL' : 'BUY') + ' SL: ' + pips + ' pts', false);
+            };
+            leftBox.appendChild(btnSl);
+          }
+          var valEl = el('span', 'font-size:11px;font-weight:900;font-family:monospace;white-space:nowrap;cursor:pointer', item.val);
+          valEl.onclick = function() { setVal('vz_lvl_tp', String(item.slRef)); renderApp(); };
+          rowEl.appendChild(leftBox);
+          rowEl.appendChild(valEl);
+          lvlCard.appendChild(rowEl);
+        })(rows.slice(rw, rw + 1).pop());
+      }
+      wrap.appendChild(lvlCard);
+            chartCard.style.display = 'none';
+      var rList = lvlCard.querySelectorAll('div');
+      for (var ri = 1; ri < rList.length; ri++) {
+        var rRow = rList[ri];
+                if (rRow.children && rRow.children.length === 2) {
+          rRow.style.display = 'grid';
+          rRow.style.gridTemplateColumns = '1fr 122px';
+          rRow.style.gap = '4px';
+          rRow.children[0].style.display = 'flex';
+          rRow.children[0].style.justifyContent = 'space-between';
+          rRow.children[0].style.alignItems = 'center';
+          
+          var bEl = rRow.querySelector('button');
+          if (bEl) { bEl.style.minWidth = '64px'; bEl.style.padding = '2px 4px'; bEl.style.fontSize = '8.5px'; bEl.style.textAlign = 'center'; }
+          rRow.children[1].style.fontSize = '10px';
+          rRow.children[1].style.textAlign = 'right';
+        }
+
+      }
+      btnSync.onclick = function() {
+        var pNow = String(getStr(KEYS.PAIR, 'XAUUSD')).toUpperCase();
+        var dec = pNow.indexOf('JPY') !== -1 ? 3 : (pNow.indexOf('XAU') !== -1 ? 2 : (pNow.indexOf('BTC') !== -1 ? 2 : 5));
+        var u = pNow.indexOf('BTC') !== -1 ? 'https://binance.com' + '/api/v3/ticker/24hr?symbol=BTCUSDT' :
+                (pNow.indexOf('XAU') !== -1 ? 'https://gold-api.com' + '/price/XAU' : 'https://er-api.com' + '/v6/latest/USD');
+        fetch(u).then(function(r) { return r.json(); }).then(function(d) {
+          var lp = pNow.indexOf('BTC') !== -1 ? parseFloat(d.lastPrice) : (pNow.indexOf('XAU') !== -1 ? parseFloat(d.price) : (pNow === 'USDJPY' ? d.rates.JPY : (pNow === 'EURUSD' ? 1 / d.rates.EUR : d.rates.JPY / d.rates.GBP)));
+          if (lp > 0) { setVal(KEYS.LVL_E, lp.toFixed(dec)); renderApp(); vzToast(pNow + ' Live: ' + lp.toFixed(dec), false); }
+        }).catch(function() { vzToast('Offline mode', true); });
+      };
+
+    }
+    if (tab === 'levels') {
+      while (wrap.children.length > 3) wrap.removeChild(wrap.lastChild);
+      var syncBar = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:0 2px');
+      var hintMap = { id: 'Ubah angka di atas atau tarik harga live:', en: 'Edit prices above or sync live:', ja: '数値を入力するかライブ同期:', zh: '手动输入或实时同步价格:', ru: 'Измените цены или синхр.:', es: 'Edita precios o sincroniza:' };
+      syncBar.appendChild(el('span', 'font-size:10px;opacity:0.65;font-weight:700', hintMap[langCode] || hintMap.en));
+      var bLive = el('button', 'border:none;border-radius:8px;padding:6px 12px;font-size:10px;font-weight:900;cursor:pointer;background:rgba(16,185,129,0.16);color:#10B981;border:1px solid rgba(16,185,129,0.35)', '📡 Sync Live');
+      bLive.onclick = function() {
+        var pNow = String(getStr(KEYS.PAIR, 'XAUUSD')).toUpperCase();
+        var dec = pNow.indexOf('JPY') !== -1 ? 3 : (pNow.indexOf('XAU') !== -1 ? 2 : (pNow.indexOf('BTC') !== -1 ? 2 : 5));
+        var u = pNow.indexOf('BTC') !== -1 ? 'https://binance.com' + '/api/v3/ticker/24hr?symbol=BTCUSDT' :
+                (pNow.indexOf('XAU') !== -1 ? 'https://gold-api.com' + '/price/XAU' : 'https://er-api.com' + '/v6/latest/USD');
+        vzToast('Syncing ' + pNow + '...', false);
+        fetch(u).then(function(r) { return r.json(); }).then(function(d) {
+          var lp = pNow.indexOf('BTC') !== -1 ? parseFloat(d.lastPrice) : (pNow.indexOf('XAU') !== -1 ? parseFloat(d.price) : (pNow === 'USDJPY' ? d.rates.JPY : (pNow === 'EURUSD' ? 1 / d.rates.EUR : d.rates.JPY / d.rates.GBP)));
+          if (lp > 0) {
+            setVal(KEYS.LVL_E, lp.toFixed(dec));
+            var h0 = parseFloat(getStr(KEYS.LVL_H, '0')) || 0, l0 = parseFloat(getStr(KEYS.LVL_L, '0')) || 0;
+            if (lp > h0) setVal(KEYS.LVL_H, lp.toFixed(dec));
+            if (l0 === 0 || lp < l0) setVal(KEYS.LVL_L, lp.toFixed(dec));
+            renderApp();
+            vzToast(pNow + ' Live: ' + lp.toFixed(dec), false);
+          }
+        }).catch(function() { vzToast('Offline mode', true); });
+      };
+      syncBar.appendChild(bLive);
+      wrap.appendChild(syncBar);
+
+      var cleanCard = el('div', 'padding:12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:2px');
+      var cTop = el('div', 'display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;margin-bottom:6px');
+      var tLeft = { id: 'SNR, PIVOT & ORDER BLOCK', en: 'SNR, PIVOT & ORDER BLOCK', ja: 'SNR・ピボット・オーダーブロック', zh: '支撑阻力、枢轴点与订单块', ru: 'SNR, ПИВОТ И ОРДЕР-БЛОК', es: 'SNR, PIVOTE Y ORDER BLOCK' };
+      var tRight = { id: 'LEVEL HARGA', en: 'PRICE LEVEL', ja: '価格レベル', zh: '价格水平', ru: 'УРОВЕНЬ ЦЕНЫ', es: 'NIVEL DE PRECIO' };
+      cTop.appendChild(el('span', 'opacity:0.7', tLeft[langCode] || tLeft.en));
+      cTop.appendChild(el('span', 'color:#2563EB', tRight[langCode] || tRight.en));
+      cleanCard.appendChild(cTop);
+
+            var cleanRows = new Array(
+        { name: 'Resistance 2 (R2)', val: r2.toFixed(2), slRef: r2 },
+        { name: 'Supply / Bearish OB', val: (high - ob).toFixed(2) + ' – ' + high.toFixed(2), slRef: high },
+        { name: 'Resistance 1 (R1)', val: r1.toFixed(2), slRef: r1 },
+        { name: 'Intraday VWAP', val: vwap.toFixed(2), slRef: vwap },
+        { name: 'Pivot Point (PP)', val: pp.toFixed(2), slRef: pp },
+        { name: 'Fibo 61.8% (Golden)', val: f618.toFixed(2), slRef: f618 },
+        { name: 'Equilibrium (50%)', val: eq.toFixed(2), slRef: eq },
+        { name: 'Support 1 (S1)', val: s1.toFixed(2), slRef: s1 },
+        { name: 'Demand / Bullish OB', val: low.toFixed(2) + ' – ' + (low + ob).toFixed(2), slRef: low },
+        { name: 'Support 2 (S2)', val: s2.toFixed(2), slRef: s2 }
+      );
+
+      for (var cr = 0; cr < cleanRows.length; cr++) {
+        (function(item) {
+          var rowEl = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid ' + borderCol + ';gap:4px');
+          var leftBox = el('div', 'width:182px;min-width:182px;display:flex;justify-content:space-between;align-items:center;gap:4px');
+          leftBox.appendChild(el('span', 'font-size:10.5px;font-weight:700;white-space:nowrap', item.name));
+          if (item.slRef && entry > 0) {
+            var pips = Math.max(10, Math.round(Math.abs(entry - item.slRef) * mult));
+            var isSell = item.slRef > entry;
+            var btnSl = el('button', 'border:none;border-radius:5px;padding:2px 6px;font-size:8.5px;font-weight:900;letter-spacing:0.2px;cursor:pointer;white-space:nowrap;background:' + (isSell ? 'rgba(239,68,68,0.14)' : 'rgba(16,185,129,0.14)') + ';color:' + (isSell ? '#EF4444' : '#10B981'), 'TRADE →');
+            btnSl.onclick = function() {
+              setVal(KEYS.SL, String(pips));
+              setVal(KEYS.TAB, 'guard');
+              renderApp();
+              vzToast((isSell ? 'SELL' : 'BUY') + ' • SL: ' + pips + ' pts | TP (1:2): ' + (pips * 2) + ' pts', false);
+            };
+            leftBox.appendChild(btnSl);
+          }
+          rowEl.appendChild(leftBox);
+          rowEl.appendChild(el('span', 'font-size:10.5px;font-weight:900;font-family:monospace;white-space:nowrap;text-align:right', item.val));
+          cleanCard.appendChild(rowEl);
+        })(cleanRows.slice(cr, cr + 1).pop());
+      }
+      wrap.appendChild(cleanCard);
+    }
+
+
+    else if (tab === 'jurnal') {
+      var list = loadTrades();
+      var jSub = getStr(KEYS.JSUB, 'ringkasan');
+
+      var subBar = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:12px;background:' + bgCard + ';border:1px solid ' + borderCol);
+      var subDefs = new Array({ k: 'ringkasan', lbl: L.subSum }, { k: 'kalender', lbl: L.subCal }, { k: 'riwayat', lbl: L.subHist });
+
+      for (var sb = 0; sb < subDefs.length; sb++) {
+        (function(sd) {
+          var on = jSub === sd.k;
+          var b = el('button', 'border:none;padding:8px 4px;border-radius:9px;font-size:11px;font-weight:800;cursor:pointer;background:' + (on ? '#2563EB' : 'transparent') + ';color:' + (on ? '#fff' : fgMain), sd.lbl);
+          b.onclick = function() { setVal(KEYS.JSUB, sd.k); renderApp(); };
+          subBar.appendChild(b);
+        })(subDefs.slice(sb, sb + 1).pop());
+      }
+      wrap.appendChild(subBar);
+      if (jSub === 'ringkasan') {
+        var pFilt = getStr('vz_sum_period', 'all');
+        var pBar = el('div', 'display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:4px;border-radius:12px;background:' + bgCard + ';border:1px solid ' + borderCol);
+        var pOpts = [
+          { k: 'all', l: { id: 'Semua', en: 'All', ja: '全期間', zh: '全部', ru: 'Все', es: 'Todo' } },
+          { k: 'month', l: { id: 'Bulan Ini', en: 'Month', ja: '今月', zh: '本月', ru: 'Месяц', es: 'Mes' } },
+          { k: 'week', l: { id: 'Minggu Ini', en: 'Week', ja: '今週', zh: '本周', ru: 'Неделя', es: 'Semana' } },
+          { k: 'day', l: { id: 'Hari Ini', en: 'Day', ja: '今日', zh: '今日', ru: 'День', es: 'Hoy' } }
+        ];
+        for (var pi = 0; pi < pOpts.length; pi++) {
+          (function(po) {
+            var isP = pFilt === po.k;
+            var pb = el('button', 'border:none;border-radius:8px;padding:6px 4px;font-size:10px;font-weight:900;cursor:pointer;background:' + (isP ? '#2563EB' : 'transparent') + ';color:' + (isP ? '#FFFFFF' : fgMain), po.l[langCode] || po.l.en);
+            pb.onclick = function() { setVal('vz_sum_period', po.k); renderApp(); };
+            pBar.appendChild(pb);
+          })(pOpts[pi]);
+        }
+        wrap.appendChild(pBar);
+
+        var nowD = new Date();
+        var yStr = String(nowD.getFullYear());
+        var mStr = ('0' + (nowD.getMonth() + 1)).slice(-2);
+        var dStr = ('0' + nowD.getDate()).slice(-2);
+        var todayIso = yStr + '-' + mStr + '-' + dStr;
+        var monthIso = yStr + '-' + mStr;
+        var weekAgoMs = nowD.getTime() - (7 * 86400000);
+
+        if (pFilt !== 'all') {
+          var filtered = [];
+          for (var fi = 0; fi < list.length; fi++) {
+            var tr = list[fi];
+            var dt = String(tr.date || tr.time || '');
+            if (pFilt === 'day' && dt.indexOf(todayIso) === 0) filtered.push(tr);
+            else if (pFilt === 'month' && dt.indexOf(monthIso) === 0) filtered.push(tr);
+            else if (pFilt === 'week') {
+              var pMs = Date.parse(dt.slice(0, 10));
+              if (!isNaN(pMs) && pMs >= weekAgoMs) filtered.push(tr);
+            }
+          }
+          list = filtered;
+        }
+
+        var sWin = 0, sLoss = 0, sGrossW = 0, sGrossL = 0, sNet = 0;
+        for (var si = 0; si < list.length; si++) {
+          var pv = parseFloat(list[si].pnl || list[si].profit || 0);
+          sNet += pv;
+          if (pv > 0) { sWin++; sGrossW += pv; }
+          else if (pv < 0) { sLoss++; sGrossL += Math.abs(pv); }
+        }
+        var totT = sWin + sLoss;
+        var winRate = totT > 0 ? Math.round((sWin / totT) * 100) : 0;
+        var pfVal = sGrossL > 0 ? (sGrossW / sGrossL).toFixed(2) : (sGrossW > 0 ? '99.9' : '0.00');
+        var edgeIdx = totT > 0 ? Math.min(99, Math.round((winRate * 0.55) + (Math.min(parseFloat(pfVal), 4) * 11))) : 0;
+        var stLbl = sNet > 0.5 ? 'NET PROFIT' : (sNet < -0.5 ? 'NET LOSS' : 'BEP / FLAT');
+        var stCol = sNet > 0.5 ? '#10B981' : (sNet < -0.5 ? '#EF4444' : '#F59E0B');
+
+        var instCard = el('div', 'padding:12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:8px');
+        var iTop = el('div', 'display:flex;justify-content:space-between;align-items:center');
+        var eTitle = { id: '🏅 INSTITUTIONAL EDGE INDEX', en: '🏅 INSTITUTIONAL EDGE INDEX', ja: '🏅 機関エッジ指数', zh: '🏅 机构优势指数', ru: '🏅 ИНДЕКС ПРЕИМУЩЕСТВА', es: '🏅 ÍNDICE DE VENTAJA' };
+        iTop.appendChild(el('span', 'font-size:10px;font-weight:900;opacity:0.75', eTitle[langCode] || eTitle.en));
+        var btnShare = el('button', 'border:none;border-radius:8px;padding:4px 9px;font-size:9.5px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#2563EB,#10B981);color:#FFFFFF', '📤 Share IG / WA');
+                btnShare.onclick = function() {
+          var cv = document.createElement('canvas');
+          cv.width = 1080; cv.height = 1440;
+          var cx = cv.getContext('2d');
+          var bgG = cx.createLinearGradient(0, 0, 1080, 1440);
+          bgG.addColorStop(0, '#04070F'); bgG.addColorStop(0.5, '#0B1324'); bgG.addColorStop(1, '#050914');
+          cx.fillStyle = bgG; cx.fillRect(0, 0, 1080, 1440);
+
+          var radG = cx.createRadialGradient(540, 380, 40, 540, 380, 480);
+          radG.addColorStop(0, sNet >= 0 ? 'rgba(16,185,129,0.22)' : 'rgba(239,68,68,0.22)');
+          radG.addColorStop(1, 'rgba(4,7,15,0)');
+          cx.fillStyle = radG; cx.fillRect(0, 0, 1080, 1440);
+
+          cx.strokeStyle = 'rgba(56,189,248,0.28)'; cx.lineWidth = 3;
+          cx.strokeRect(48, 48, 984, 1344);
+
+          cx.fillStyle = '#38BDF8';
+          cx.beginPath(); cx.moveTo(95, 105); cx.lineTo(118, 105); cx.lineTo(134, 148); cx.lineTo(154, 105); cx.lineTo(174, 105); cx.lineTo(138, 182); cx.lineTo(126, 182); cx.closePath(); cx.fill();
+          cx.fillStyle = '#10B981';
+          cx.beginPath(); cx.moveTo(148, 105); cx.lineTo(198, 105); cx.lineTo(164, 162); cx.lineTo(198, 162); cx.lineTo(198, 182); cx.lineTo(140, 182); cx.lineTo(174, 125); cx.lineTo(148, 125); cx.closePath(); cx.fill();
+
+          cx.fillStyle = '#FFFFFF'; cx.font = '900 40px sans-serif';
+          cx.fillText('VELTZ', 218, 145);
+          cx.fillStyle = '#64748B'; cx.font = 'bold 20px sans-serif';
+          cx.fillText('INSTITUTIONAL RISK & JOURNAL', 218, 175);
+
+          cx.fillStyle = 'rgba(16,185,129,0.16)';
+          cx.fillRect(710, 110, 275, 52);
+          cx.fillStyle = '#10B981'; cx.font = 'bold 20px sans-serif';
+          cx.fillText('● VERIFIED (' + pFilt.toUpperCase() + ')', 732, 143);
+
+          cx.fillStyle = '#94A3B8'; cx.font = 'bold 22px sans-serif';
+          cx.fillText('CUMULATIVE NET PERFORMANCE', 95, 275);
+          cx.fillStyle = stCol; cx.font = '900 112px monospace';
+          cx.fillText((sNet >= 0 ? '+$' : '-$') + Math.abs(sNet).toFixed(2), 95, 395);
+
+          var boxes = new Array(
+            { t: 'EDGE INDEX', v: edgeIdx + ' / 100', c: '#38BDF8' },
+            { t: 'WIN RATE', v: winRate + '% (' + sWin + '/' + totT + ')', c: '#FFFFFF' },
+            { t: 'PROFIT FACTOR', v: pfVal, c: '#10B981' }
+          );
+          for (var bi = 0; bi < 3; bi++) {
+            var bx = 95 + (bi * 305);
+            cx.fillStyle = 'rgba(255,255,255,0.05)';
+            cx.fillRect(bx, 445, 280, 118);
+            cx.strokeStyle = 'rgba(255,255,255,0.12)'; cx.lineWidth = 2;
+            cx.strokeRect(bx, 445, 280, 118);
+            cx.fillStyle = '#94A3B8'; cx.font = 'bold 19px sans-serif';
+            cx.fillText(boxes[bi].t, bx + 22, 488);
+            cx.fillStyle = boxes[bi].c; cx.font = '900 34px sans-serif';
+            cx.fillText(boxes[bi].v, bx + 22, 538);
+          }
+
+                    // 1. EQUITY GROWTH CURVE DENGAN GRID & SKALA ANGKA PROP-FIRM
+          cx.fillStyle = 'rgba(255,255,255,0.03)';
+          cx.fillRect(95, 600, 890, 390);
+          cx.fillStyle = '#94A3B8'; cx.font = 'bold 18px sans-serif';
+          cx.fillText('EQUITY GROWTH CURVE', 120, 635);
+
+          var pts = new Array(0), acc = 0;
+          pts.push(0);
+          for (var ci = list.length - 1; ci >= 0; ci--) { acc += parseFloat(list[ci].pnl || list[ci].profit || 0); pts.push(acc); }
+          var minP = Math.min.apply(null, pts), maxP = Math.max.apply(null, pts);
+          var spanP = Math.max(1, maxP - minP);
+          var midP = (maxP + minP) / 2;
+
+          var yLevels = new Array(
+            { y: 680, v: maxP },
+            { y: 812, v: midP },
+            { y: 945, v: minP }
+          );
+          for (var gi = 0; gi < yLevels.length; gi++) {
+            cx.strokeStyle = 'rgba(148,163,184,0.16)'; cx.lineWidth = 1.5;
+            cx.beginPath(); cx.moveTo(215, yLevels[gi].y); cx.lineTo(950, yLevels[gi].y); cx.stroke();
+            cx.fillStyle = '#64748B'; cx.font = 'bold 17px monospace';
+            var yVal = yLevels[gi].v;
+            cx.fillText((yVal >= 0 ? '+$' : '-$') + Math.round(Math.abs(yVal)), 118, yLevels[gi].y + 5);
+          }
+
+          var areaG = cx.createLinearGradient(0, 680, 0, 955);
+          areaG.addColorStop(0, 'rgba(16,185,129,0.40)'); areaG.addColorStop(1, 'rgba(16,185,129,0.02)');
+          cx.beginPath();
+          for (var k = 0; k < pts.length; k++) {
+            var px = 225 + (k / Math.max(1, pts.length - 1)) * 715;
+            var py = 945 - ((pts[k] - minP) / spanP) * 265;
+            if (k === 0) { cx.moveTo(px, 955); cx.lineTo(px, py); } else cx.lineTo(px, py);
+          }
+          cx.lineTo(940, 955); cx.closePath(); cx.fillStyle = areaG; cx.fill();
+
+          cx.beginPath(); cx.strokeStyle = '#10B981'; cx.lineWidth = 7;
+          for (var k2 = 0; k2 < pts.length; k2++) {
+            var px2 = 225 + (k2 / Math.max(1, pts.length - 1)) * 715;
+            var py2 = 945 - ((pts[k2] - minP) / spanP) * 265;
+            if (k2 === 0) cx.moveTo(px2, py2); else cx.lineTo(px2, py2);
+          }
+          cx.stroke();
+
+          for (var k3 = 0; k3 < pts.length; k3++) {
+            var px3 = 225 + (k3 / Math.max(1, pts.length - 1)) * 715;
+            var py3 = 945 - ((pts[k3] - minP) / spanP) * 265;
+            cx.beginPath(); cx.arc(px3, py3, k3 === pts.length - 1 ? 10 : 6, 0, Math.PI * 2);
+            cx.fillStyle = k3 === pts.length - 1 ? '#38BDF8' : '#10B981'; cx.fill();
+            cx.lineWidth = 3; cx.strokeStyle = '#04070F'; cx.stroke();
+          }
+
+          // 2. EXECUTION P/L HISTOGRAM PROPORSIONAL + GARIS BASELINE
+          cx.fillStyle = 'rgba(255,255,255,0.03)';
+          cx.fillRect(95, 1020, 890, 255);
+          cx.fillStyle = '#94A3B8'; cx.font = 'bold 18px sans-serif';
+          cx.fillText('EXECUTION P/L HISTOGRAM', 120, 1055);
+
+          var baseLineY = 1210;
+          cx.strokeStyle = 'rgba(148,163,184,0.25)'; cx.lineWidth = 2;
+          cx.beginPath(); cx.moveTo(120, baseLineY); cx.lineTo(955, baseLineY); cx.stroke();
+
+          var recBars = list.slice(0, 10).reverse();
+          var maxB = 1;
+          for (var mb = 0; mb < recBars.length; mb++) {
+            var av = Math.abs(parseFloat(recBars[mb].pnl || recBars[mb].profit || 0));
+            if (av > maxB) maxB = av;
+          }
+          var slotW = 810 / Math.max(1, recBars.length);
+          for (var bi2 = 0; bi2 < recBars.length; bi2++) {
+            var bv = parseFloat(recBars[bi2].pnl || recBars[bi2].profit || 0);
+            var bh = Math.max(12, (Math.abs(bv) / maxB) * 115);
+            var bx2 = 135 + (bi2 * slotW) + (slotW * 0.22);
+            var bw2 = slotW * 0.56;
+            if (bv >= 0) {
+              var byTop = baseLineY - bh;
+              cx.fillStyle = '#10B981';
+              cx.fillRect(bx2, byTop, bw2, bh);
+              cx.font = 'bold 16px monospace';
+              cx.fillText('+$' + Math.round(bv), bx2, byTop - 8);
+            } else {
+              var negH = Math.max(14, Math.min(42, bh));
+              cx.fillStyle = '#EF4444';
+              cx.fillRect(bx2, baseLineY + 2, bw2, negH);
+              cx.font = 'bold 16px monospace';
+              cx.fillText('-$' + Math.round(Math.abs(bv)), bx2, baseLineY + negH + 20);
+            }
+          }
+
+
+          cx.fillStyle = '#64748B'; cx.font = 'bold 21px sans-serif';
+          cx.fillText('VELTZ • DISCIPLINED EXECUTION & RISK SYSTEM', 95, 1335);
+          cx.fillStyle = '#38BDF8'; cx.font = 'bold 21px sans-serif';
+          cx.fillText('veltz.app', 885, 1335);
+
+          cv.toBlob(function(blob) {
+            if (!blob) return;
+            var file = new File([blob], 'veltz-institutional-card.png', { type: 'image/png' });
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], title: 'VeltZ Verified Performance', text: 'VeltZ Performance: ' + (sNet >= 0 ? '+$' : '-$') + Math.abs(sNet).toFixed(2) }).catch(function() {});
+            } else {
+              var a = document.createElement('a');
+              a.href = URL.createObjectURL(blob); a.download = 'veltz-institutional-card.png'; a.click();
+              vzToast('Institutional Card saved! Ready for IG / WA', false);
+            }
+          });
+        };
+
+        iTop.appendChild(btnShare);
+        instCard.appendChild(iTop);
+        var expLbl = { id: '📤 Ekspor', en: '📤 Export', ja: '📤 エクスポート', zh: '📤 导出', ru: '📤 Экспорт', es: '📤 Exportar' };
+        btnShare.textContent = expLbl[langCode] || expLbl.en;
+        btnShare.onclick = function() {
+          var cv = document.createElement('canvas');
+          cv.width = 1080; cv.height = 1920;
+          var cx = cv.getContext('2d');
+          function rRect(x, y, w, h, r) {
+            cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r);
+            cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r);
+            cx.arcTo(x, y, x + w, y, r); cx.closePath();
+          }
+
+          var bgG = cx.createLinearGradient(0, 0, 1080, 1920);
+          bgG.addColorStop(0, '#050811'); bgG.addColorStop(0.5, '#0B1324'); bgG.addColorStop(1, '#060B17');
+          cx.fillStyle = bgG; cx.fillRect(0, 0, 1080, 1920);
+
+          var glow = cx.createRadialGradient(540, 560, 40, 540, 560, 560);
+          glow.addColorStop(0, sNet >= 0 ? 'rgba(16,185,129,0.22)' : 'rgba(239,68,68,0.22)');
+          glow.addColorStop(1, 'rgba(5,8,17,0)');
+          cx.fillStyle = glow; cx.fillRect(0, 0, 1080, 1920);
+
+          rRect(48, 170, 984, 1540, 40);
+          cx.fillStyle = 'rgba(255,255,255,0.02)'; cx.fill();
+          cx.strokeStyle = 'rgba(255,255,255,0.10)'; cx.lineWidth = 2; cx.stroke();
+
+          cx.fillStyle = '#38BDF8';
+          cx.beginPath(); cx.moveTo(98, 240); cx.lineTo(122, 240); cx.lineTo(138, 284); cx.lineTo(158, 240); cx.lineTo(178, 240); cx.lineTo(142, 318); cx.lineTo(130, 318); cx.closePath(); cx.fill();
+          cx.fillStyle = '#10B981';
+          cx.beginPath(); cx.moveTo(152, 240); cx.lineTo(202, 240); cx.lineTo(168, 298); cx.lineTo(202, 298); cx.lineTo(202, 318); cx.lineTo(144, 318); cx.lineTo(178, 260); cx.lineTo(152, 260); cx.closePath(); cx.fill();
+
+          cx.fillStyle = '#FFFFFF'; cx.font = '900 42px sans-serif';
+          cx.fillText('VELTZ', 224, 282);
+          cx.fillStyle = '#64748B'; cx.font = 'bold 20px sans-serif';
+          cx.fillText('TRADE JOURNAL & RISK', 224, 312);
+
+          rRect(725, 246, 255, 52, 26);
+          cx.fillStyle = 'rgba(16,185,129,0.15)'; cx.fill();
+          cx.fillStyle = '#10B981'; cx.font = 'bold 20px sans-serif';
+          cx.fillText('● VERIFIED (' + pFilt.toUpperCase() + ')', 752, 279);
+
+          cx.fillStyle = '#94A3B8'; cx.font = 'bold 23px sans-serif';
+          cx.fillText('NET PORTFOLIO PERFORMANCE', 98, 445);
+          cx.fillStyle = stCol; cx.font = '900 124px sans-serif';
+          cx.fillText((sNet >= 0 ? '+$' : '-$') + Math.abs(sNet).toFixed(2), 94, 575);
+
+          var boxes = new Array(
+            { t: 'EDGE INDEX', v: edgeIdx + ' / 100', c: '#38BDF8' },
+            { t: 'WIN RATE', v: winRate + '% (' + sWin + '/' + totT + ')', c: '#FFFFFF' },
+            { t: 'PROFIT FACTOR', v: pfVal, c: '#10B981' }
+          );
+          for (var bi = 0; bi < 3; bi++) {
+            var bx = 98 + (bi * 303);
+            rRect(bx, 645, 282, 132, 22);
+            cx.fillStyle = 'rgba(255,255,255,0.045)'; cx.fill();
+            cx.strokeStyle = 'rgba(255,255,255,0.10)'; cx.lineWidth = 1.5; cx.stroke();
+            cx.fillStyle = '#94A3B8'; cx.font = 'bold 19px sans-serif';
+            cx.fillText(boxes[bi].t, bx + 24, 692);
+            cx.fillStyle = boxes[bi].c; cx.font = '900 35px sans-serif';
+            cx.fillText(boxes[bi].v, bx + 24, 748);
+          }
+
+          rRect(98, 825, 884, 740, 28);
+          cx.fillStyle = 'rgba(255,255,255,0.025)'; cx.fill();
+          cx.strokeStyle = 'rgba(255,255,255,0.08)'; cx.lineWidth = 1.5; cx.stroke();
+
+          var pts = new Array(0), acc = 0;
+          pts.push(0);
+          for (var ci = list.length - 1; ci >= 0; ci--) { acc += parseFloat(list[ci].pnl || list[ci].profit || 0); pts.push(acc); }
+          var minP = Math.min.apply(null, pts), maxP = Math.max.apply(null, pts);
+          var spanP = Math.max(1, maxP - minP);
+          var midP = (maxP + minP) / 2;
+
+          var yLevels = new Array(
+            { y: 925, v: maxP },
+            { y: 1185, v: midP },
+            { y: 1445, v: minP }
+          );
+          for (var gi = 0; gi < yLevels.length; gi++) {
+            cx.strokeStyle = 'rgba(148,163,184,0.14)'; cx.lineWidth = 1.5;
+            cx.beginPath(); cx.moveTo(230, yLevels[gi].y); cx.lineTo(940, yLevels[gi].y); cx.stroke();
+            cx.fillStyle = '#64748B'; cx.font = 'bold 19px monospace';
+            var yVal = yLevels[gi].v;
+            cx.fillText((yVal >= 0 ? '+$' : '-$') + Math.round(Math.abs(yVal)), 122, yLevels[gi].y + 6);
+          }
+
+          var coords = new Array(0);
+          for (var k = 0; k < pts.length; k++) {
+            coords.push({
+              x: 240 + (k / Math.max(1, pts.length - 1)) * 685,
+              y: 1445 - ((pts[k] - minP) / spanP) * 520
+            });
+          }
+
+          var areaG = cx.createLinearGradient(0, 910, 0, 1520);
+          areaG.addColorStop(0, 'rgba(16,185,129,0.36)'); areaG.addColorStop(1, 'rgba(16,185,129,0)');
+          cx.beginPath();
+          cx.moveTo(coords[0].x, 1515);
+          cx.lineTo(coords[0].x, coords[0].y);
+          for (var i = 0; i < coords.length - 1; i++) {
+            var xc = (coords[i].x + coords[i + 1].x) / 2;
+            var yc = (coords[i].y + coords[i + 1].y) / 2;
+            cx.quadraticCurveTo(coords[i].x, coords[i].y, xc, yc);
+          }
+          var lastPt = coords[coords.length - 1];
+          cx.lineTo(lastPt.x, lastPt.y);
+          cx.lineTo(lastPt.x, 1515);
+          cx.closePath(); cx.fillStyle = areaG; cx.fill();
+
+          cx.beginPath(); cx.strokeStyle = '#10B981'; cx.lineWidth = 9; cx.lineCap = 'round';
+          cx.moveTo(coords[0].x, coords[0].y);
+          for (var j = 0; j < coords.length - 1; j++) {
+            var xc2 = (coords[j].x + coords[j + 1].x) / 2;
+            var yc2 = (coords[j].y + coords[j + 1].y) / 2;
+            cx.quadraticCurveTo(coords[j].x, coords[j].y, xc2, yc2);
+          }
+          cx.lineTo(lastPt.x, lastPt.y);
+          cx.stroke();
+
+          cx.beginPath(); cx.arc(lastPt.x, lastPt.y, 20, 0, Math.PI * 2);
+          cx.fillStyle = 'rgba(16,185,129,0.28)'; cx.fill();
+          cx.beginPath(); cx.arc(lastPt.x, lastPt.y, 10, 0, Math.PI * 2);
+          cx.fillStyle = '#38BDF8'; cx.fill();
+          cx.lineWidth = 3.5; cx.strokeStyle = '#FFFFFF'; cx.stroke();
+
+          cx.fillStyle = '#64748B'; cx.font = 'bold 21px sans-serif';
+          cx.fillText('VELTZ • DISCIPLINED EXECUTION & RISK', 98, 1645);
+          cx.fillStyle = '#38BDF8'; cx.font = 'bold 21px sans-serif';
+          cx.fillText('veltz.app', 892, 1645);
+
+                    var uiExp = {
+            id: { t: '✨ PRATINJAU STORY (9:16)', s: '💾 Simpan PNG', c: 'Tutup', ok: 'Kartu Story 9:16 berhasil disimpan!' },
+            en: { t: '✨ STORY PREVIEW (9:16)', s: '💾 Save PNG', c: 'Close', ok: '9:16 Story Card exported!' },
+            ja: { t: '✨ ストーリープレビュー (9:16)', s: '💾 PNG保存', c: '閉じる', ok: '9:16ストーリー画像を保存しました！' },
+            zh: { t: '✨ 快拍报告预览 (9:16)', s: '💾 保存图片', c: '关闭', ok: '9:16 快拍报告已导出！' },
+            ru: { t: '✨ ПРЕВЬЮ ИСТОРИИ (9:16)', s: '💾 Сохранить PNG', c: 'Закрыть', ok: 'Карточка 9:16 сохранена!' },
+            es: { t: '✨ VISTA PREVIA (9:16)', s: '💾 Guardar PNG', c: 'Cerrar', ok: '¡Tarjeta 9:16 exportada!' }
+          };
+          var txE = uiExp[langCode] || uiExp.en;
+          var dataUrl = cv.toDataURL('image/png');
+
+          var ov = el('div', 'position:fixed;inset:0;z-index:99999;background:rgba(4,7,15,0.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px');
+          var box = el('div', 'width:100%;max-width:320px;border-radius:20px;padding:14px;background:' + bgCard + ';border:1px solid rgba(56,189,248,0.35);box-shadow:0 20px 50px rgba(0,0,0,0.6);display:flex;flex-direction:column;gap:10px;align-items:center');
+          box.appendChild(el('div', 'font-size:11px;font-weight:900;letter-spacing:0.5px;color:#38BDF8', txE.t));
+
+          var imgEl = document.createElement('img');
+          imgEl.src = dataUrl;
+          imgEl.style.cssText = 'width:100%;max-height:58vh;object-fit:contain;border-radius:14px;border:1px solid ' + borderCol;
+          box.appendChild(imgEl);
+
+          var btnRow = el('div', 'width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px');
+          var bClose = el('button', 'border:none;border-radius:10px;padding:9px;font-size:11px;font-weight:800;cursor:pointer;background:' + (isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)') + ';color:' + fgMain, txE.c);
+          bClose.onclick = function() { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+
+          var bSave = el('button', 'border:none;border-radius:10px;padding:9px;font-size:11px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#2563EB,#10B981);color:#FFFFFF', txE.s);
+          bSave.onclick = function() {
+            var a = document.createElement('a');
+            a.href = dataUrl; a.download = 'veltz-story-9x16.png'; a.click();
+            vzToast(txE.ok, false);
+            if (ov.parentNode) ov.parentNode.removeChild(ov);
+          };
+
+          btnRow.appendChild(bClose);
+          btnRow.appendChild(bSave);
+          box.appendChild(btnRow);
+          ov.appendChild(box);
+          ov.onclick = function(e) { if (e.target === ov && ov.parentNode) ov.parentNode.removeChild(ov); };
+          document.body.appendChild(ov);
+        };
+
+        var iMid = el('div', 'display:flex;justify-content:space-between;align-items:center');
+        iMid.appendChild(el('span', 'font-size:22px;font-weight:900;color:#2563EB', edgeIdx + ' / 100'));
+        var dotsBox = el('div', 'display:flex;align-items:center;gap:5px');
+        var last5 = list.slice(-5);
+        for (var di = 0; di < last5.length; di++) {
+          var dp = parseFloat(last5[di].pnl || last5[di].profit || 0);
+          dotsBox.appendChild(el('span', 'width:9px;height:9px;border-radius:50%;display:inline-block;background:' + (dp > 0 ? '#10B981' : (dp < 0 ? '#EF4444' : '#94A3B8'))));
+        }
+        dotsBox.appendChild(el('span', 'margin-left:6px;padding:2px 7px;border-radius:6px;font-size:9px;font-weight:900;background:rgba(16,185,129,0.14);color:' + stCol, stLbl));
+        iMid.appendChild(dotsBox);
+        instCard.appendChild(iMid);
+
+        var iBot = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:6px;border-top:1px solid ' + borderCol + ';font-size:10px');
+                var c1 = el('div', ''); c1.appendChild(el('div', 'opacity:0.65;font-size:9px', 'WIN RATE')); c1.appendChild(el('div', 'font-weight:900', winRate + '% (' + sWin + '/' + totT + ')'));
+        var c2 = el('div', ''); c2.appendChild(el('div', 'opacity:0.65;font-size:9px', 'PROFIT FACTOR')); c2.appendChild(el('div', 'font-weight:900', pfVal));
+        var c3 = el('div', 'text-align:right'); c3.appendChild(el('div', 'opacity:0.65;font-size:9px', 'NET P/L')); c3.appendChild(el('div', 'font-weight:900;color:' + stCol, (sNet >= 0 ? '+$' : '-$') + Math.abs(sNet).toFixed(2)));
+        iBot.appendChild(c1); iBot.appendChild(c2); iBot.appendChild(c3);
+        instCard.appendChild(iBot);
+
+        wrap.appendChild(instCard);
+      }
+
+      var wins = 0, losses = 0, grossW = 0, grossL = 0, net = 0, peak = 0, maxDD = 0, tilt = 0;
+      var pts = new Array(); pts.push(0);
+      var dayMap = {};
+
+      for (var idx = list.length - 1; idx >= 0; idx--) {
+        var item = list.slice(idx, idx + 1).pop();
+        var v = parseFloat(item.pnl) || 0;
+        net += v; pts.push(net);
+        if (net > peak) peak = net;
+        if ((peak - net) > maxDD) maxDD = peak - net;
+        if (item.type === 'WIN') { wins++; grossW += v; }
+        else if (item.type === 'LOSS') { losses++; grossL += Math.abs(v); }
+        if (item.tilt) tilt++;
+        dayMap[item.date] = (dayMap[item.date] || 0) + v;
+      }
+
+      var wr = (wins + losses) > 0 ? Math.round((wins / (wins + losses)) * 100) : 0;
+      var pf = grossL > 0 ? (grossW / grossL) : (grossW > 0 ? 3 : 0);
+      var score = list.length > 0 ? Math.round(Math.min(40, (wr / 100) * 40) + Math.min(35, (Math.min(pf, 3) / 3) * 35) + Math.max(0, 25 - (tilt * 8))) : 0;
+
+      if (jSub === 'ringkasan') {
+        var scCard = el('div', 'padding:14px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
+        var scL = el('div');
+        scL.appendChild(el('div', 'font-size:10px;font-weight:800;opacity:0.7', '🧭 GUARD CONSISTENCY SCORE'));
+        scL.appendChild(el('div', 'font-size:24px;font-weight:900;color:#10B981', score + ' / 100'));
+        var scR = el('div', 'text-align:right;font-size:11px');
+        scR.appendChild(el('div', 'font-size:9px;font-weight:800;opacity:0.7', '🛡️ RECOVERY SHIELD'));
+        scR.appendChild(el('div', 'font-weight:900;color:' + ((peak - net) > 0 ? '#EF4444' : '#10B981'), (peak - net) > 0 ? 'DD: -$' + (peak - net).toFixed(2) : 'ALL-TIME HIGH ✨'));
+        scCard.appendChild(scL); scCard.appendChild(scR);
+        wrap.appendChild(scCard);
+
+        var mGrid = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px');
+        var mets = new Array(
+          { l: 'NET P/L', v: (net >= 0 ? '+' : '') + net.toFixed(2), c: net >= 0 ? '#10B981' : '#EF4444' },
+          { l: 'WIN RATE', v: wr + '% (' + wins + 'W/' + losses + 'L)', c: fgMain },
+          { l: 'PROFIT FACTOR', v: grossL > 0 ? pf.toFixed(2) : (grossW > 0 ? '∞' : '0.00'), c: '#60A5FA' }
+        );
+        for (var m = 0; m < mets.length; m++) {
+          var mt = mets.slice(m, m + 1).pop();
+          var mc = el('div', 'padding:10px;border-radius:12px;background:' + bgCard + ';border:1px solid ' + borderCol);
+          mc.appendChild(el('div', 'font-size:9px;font-weight:800;opacity:0.65', mt.l));
+          mc.appendChild(el('div', 'font-size:14px;font-weight:900;color:' + mt.c, mt.v));
+          mGrid.appendChild(mc);
+        }
+        
+        // 1. EQUITY CURVE PRO (Area Gradient + Grid + Label Nilai)
+        var eqCard = el('div', 'padding:14px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol);
+        var eqHdr = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px');
+        eqHdr.appendChild(el('span', 'font-size:10px;font-weight:800;opacity:0.75', '📈 EQUITY CURVE (GROWTH)'));
+        eqHdr.appendChild(el('span', 'font-size:11px;font-weight:900;color:' + (net >= 0 ? '#10B981' : '#EF4444'), (net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(2)));
+        eqCard.appendChild(eqHdr);
+
+        if (pts.length < 2) {
+          eqCard.appendChild(el('div', 'text-align:center;padding:18px;font-size:11px;opacity:0.6', 'Kurva pertumbuhan akan muncul setelah input transaksi'));
+        } else {
+          var min = Math.min.apply(null, pts), max = Math.max.apply(null, pts), spn = (max - min) || 1;
+          var crd = new Array();
+          var dotsHtml = '';
+          var colLine = net >= 0 ? '#10B981' : '#EF4444';
+          for (var pt = 0; pt < pts.length; pt++) {
+            var pv = pts.slice(pt, pt + 1).pop();
+            var cx = ((pt / (pts.length - 1)) * 260 + 28).toFixed(1);
+            var cy = (78 - (((pv - min) / spn) * 58)).toFixed(1);
+            crd.push(cx + ',' + cy);
+            dotsHtml += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="' + colLine + '" />';
+          }
+          var areaPts = '28,85 ' + crd.join(' ') + ' 288,85';
+          var sBox = el('div');
+          sBox.innerHTML =
+            '<svg viewBox="0 0 300 96" style="width:100%;height:96px;display:block">' +
+              '<defs><linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="' + colLine + '" stop-opacity="0.32" />' +
+                '<stop offset="100%" stop-color="' + colLine + '" stop-opacity="0.0" />' +
+              '</linearGradient></defs>' +
+              '<line x1="28" y1="20" x2="288" y2="20" stroke="rgba(148,163,184,0.15)" stroke-dasharray="3,3" />' +
+              '<line x1="28" y1="52" x2="288" y2="52" stroke="rgba(148,163,184,0.15)" stroke-dasharray="3,3" />' +
+              '<line x1="28" y1="84" x2="288" y2="84" stroke="rgba(148,163,184,0.15)" />' +
+              '<text x="2" y="23" fill="#94A3B8" font-size="8" font-weight="bold">$' + max.toFixed(0) + '</text>' +
+              '<text x="2" y="86" fill="#94A3B8" font-size="8" font-weight="bold">$' + min.toFixed(0) + '</text>' +
+              '<polygon fill="url(#eqGrad)" points="' + areaPts + '" />' +
+              '<polyline fill="none" stroke="' + colLine + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + crd.join(' ') + '" />' +
+              dotsHtml +
+            '</svg>';
+          eqCard.appendChild(sBox);
+                  sBox.style.position = 'relative';
+        var tipGlass = el('div', 'display:none;position:absolute;top:2px;left:50%;transform:translateX(-50%);padding:5px 10px;border-radius:10px;font-size:10px;font-weight:800;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:' + (isDark ? 'rgba(15,23,42,0.78)' : 'rgba(255,255,255,0.82)') + ';border:1px solid rgba(56,189,248,0.45);box-shadow:0 8px 20px rgba(0,0,0,0.18);pointer-events:none;white-space:nowrap;z-index:10');
+        sBox.appendChild(tipGlass);
+        var svgEl = sBox.querySelector('svg');
+        if (svgEl) {
+          var revList = list.slice().reverse();
+          var handleCurveTouch = function(ev) {
+            var rect = svgEl.getBoundingClientRect();
+            var clientX = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
+            var relX = ((clientX - rect.left) / rect.width) * 300;
+            var idxPt = Math.round(((relX - 28) / 264) * (pts.length - 1));
+            idxPt = Math.max(0, Math.min(pts.length - 1, idxPt));
+            var eqVal = pts[idxPt] || 0;
+            var trInfo = idxPt === 0 ? null : revList[idxPt - 1];
+            var startLbl = { id: 'Saldo Awal', en: 'Start Balance', ja: '開始残高', zh: '初始净值', ru: 'Начало', es: 'Inicio' };
+            if (!trInfo) {
+              tipGlass.textContent = '● ' + (startLbl[langCode] || startLbl.en) + ': $0.00';
+            } else {
+              var pOne = parseFloat(trInfo.pnl || 0);
+              tipGlass.textContent = '#' + idxPt + ' ' + (trInfo.pair || '') + ' (' + (pOne >= 0 ? '+$' : '-$') + Math.abs(pOne).toFixed(2) + ') → ' + (eqVal >= 0 ? '+$' : '-$') + Math.abs(eqVal).toFixed(2);
+            }
+            tipGlass.style.display = 'block';
+          };
+          svgEl.addEventListener('pointerdown', handleCurveTouch);
+          svgEl.addEventListener('pointermove', handleCurveTouch);
+          svgEl.addEventListener('touchstart', handleCurveTouch, { passive: true });
+          svgEl.addEventListener('touchmove', handleCurveTouch, { passive: true });
+        }
+
+        }
+        wrap.appendChild(eqCard);
+
+                if (list.length > 0) {
+          var smartCard = el('div', 'padding:14px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:8px');
+          var sHdr = el('div', 'display:flex;justify-content:space-between;align-items:center');
+               var grpMode = getStr('vz_bar_grp', 'trade');
+
+          var gTitleMap = {
+            trade: { id: '📊 P/L PER TRANSAKSI', en: '📊 P/L PER TRADE', ja: '📊 トレード別損益', zh: '📊 单笔盈亏分布', ru: '📊 P/L ПО СДЕЛКАМ', es: '📊 P/L POR TRADE' },
+            day:   { id: '📊 P/L HARIAN (7 HARI)', en: '📊 DAILY P/L (7 DAYS)', ja: '📊 日別損益 (7日間)', zh: '📊 每日盈亏 (7天)', ru: '📊 P/L ПО ДНЯМ', es: '📊 P/L DIARIO' },
+            week:  { id: '📊 P/L MINGGUAN (W1–W4)', en: '📊 WEEKLY P/L (W1–W4)', ja: '📊 週別損益 (W1–W4)', zh: '📊 每周盈亏 (W1–W4)', ru: '📊 P/L ПО НЕДЕЛЯМ', es: '📊 P/L SEMANAL' },
+            month: { id: '📊 P/L BULANAN', en: '📊 MONTHLY P/L', ja: '📊 月別損益', zh: '📊 每月盈亏', ru: '📊 P/L ПО МЕСЯЦАМ', es: '📊 P/L MENSUAL' }
+          };
+          sHdr.appendChild(el('span', 'font-size:10px;font-weight:800;opacity:0.75', (gTitleMap[grpMode][langCode] || gTitleMap[grpMode].en)));
+          var barTip = el('span', 'font-size:10px;font-weight:900;color:#38BDF8', '');
+          sHdr.appendChild(barTip);
+          smartCard.appendChild(sHdr);
+        var gTabs = el('div', 'display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:3px;border-radius:9px;background:' + (isDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.04)'));
+        var gOpts = new Array(
+          { k: 'trade', l: { id: 'Trade', en: 'Trade', ja: '取引別', zh: '单笔', ru: 'Сделки', es: 'Trade' } },
+          { k: 'day',   l: { id: 'Harian', en: 'Daily', ja: '日別', zh: '按日', ru: 'День', es: 'Diario' } },
+          { k: 'week',  l: { id: 'Mingguan', en: 'Weekly', ja: '週別', zh: '按周', ru: 'Неделя', es: 'Semanal' } },
+          { k: 'month', l: { id: 'Bulanan', en: 'Monthly', ja: '月別', zh: '按月', ru: 'Месяц', es: 'Mensual' } }
+        );
+        for (var gi2 = 0; gi2 < gOpts.length; gi2++) {
+          (function(go) {
+            var isG = grpMode === go.k;
+            var gb = el('button', 'border:none;border-radius:7px;padding:4px 2px;font-size:9px;font-weight:900;cursor:pointer;background:' + (isG ? '#2563EB' : 'transparent') + ';color:' + (isG ? '#FFFFFF' : fgMain), go.l[langCode] || go.l.en);
+            gb.onclick = function() { setVal('vz_bar_grp', go.k); renderApp(); };
+            gTabs.appendChild(gb);
+          })(gOpts[gi2]);
+        }
+        smartCard.appendChild(gTabs);
+
+          var buckets = new Array(0), bMap = {};
+          var revT = list.slice().reverse();
+          var dayNames = { id: ['Min','Sen','Sel','Rab','Kam','Jum','Sab'], en: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], ja: ['日','月','火','水','木','金','土'], zh: ['日','一','二','三','四','五','六'], ru: ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'], es: ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'] };
+          var monNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+          for (var bi = 0; bi < revT.length; bi++) {
+            var item = revT[bi];
+            var pnlV = parseFloat(item.pnl || item.profit || 0);
+            var dRaw = String(item.date || item.time || '');
+            var dObj = new Date(dRaw.slice(0, 10) + 'T12:00:00');
+            var key = '', lbl = '';
+            if (grpMode === 'trade') {
+              key = 't_' + bi; lbl = '#' + (bi + 1);
+            } else if (grpMode === 'day') {
+              key = dRaw.slice(0, 10) || ('d_' + bi);
+              lbl = !isNaN(dObj.getTime()) ? ((dayNames[langCode] || dayNames.en)[dObj.getDay()]) : dRaw.slice(8, 10);
+            } else if (grpMode === 'week') {
+              var dayNum = !isNaN(dObj.getTime()) ? dObj.getDate() : 1;
+              var wk = Math.min(4, Math.ceil(dayNum / 7));
+              key = dRaw.slice(0, 7) + '_W' + wk; lbl = 'W' + wk;
+            } else {
+              key = dRaw.slice(0, 7) || ('m_' + bi);
+              var mIdx2 = !isNaN(dObj.getTime()) ? dObj.getMonth() : 0;
+              lbl = monNames[mIdx2] || dRaw.slice(5, 7);
+            }
+            if (!bMap[key]) { bMap[key] = { key: key, lbl: lbl, val: 0, cnt: 0 }; buckets.push(bMap[key]); }
+            bMap[key].val += pnlV;
+            bMap[key].cnt += 1;
+          }
+          if (buckets.length > 8) buckets = buckets.slice(-8);
+
+          var maxB = 1, sumAbs = 0;
+          for (var k = 0; k < buckets.length; k++) {
+            var av = Math.abs(buckets[k].val);
+            if (av > maxB) maxB = av;
+            sumAbs += av;
+          }
+          var avgB = buckets.length > 0 ? (sumAbs / buckets.length) : 0;
+          var avgPct = Math.min(92, Math.round((avgB / maxB) * 52));
+
+          var chartArea = el('div', 'position:relative;display:grid;grid-template-columns:repeat(' + buckets.length + ',1fr);gap:6px;align-items:end;height:96px;padding-top:16px');
+          var avgLine = el('div', 'position:absolute;left:0;right:0;bottom:' + (avgPct + 18) + 'px;border-top:1px dashed rgba(56,189,248,0.45);pointer-events:none');
+          chartArea.appendChild(avgLine);
+
+          for (var bIdx = 0; bIdx < buckets.length; bIdx++) {
+            (function(bk) {
+              var isPos = bk.val >= 0;
+              var hPx = Math.max(10, Math.round((Math.abs(bk.val) / maxB) * 54));
+              var colWrap = el('div', 'display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer');
+              colWrap.appendChild(el('span', 'font-size:8.5px;font-weight:900;font-family:monospace;color:' + (isPos ? '#10B981' : '#EF4444'), (isPos ? '+' : '-') + Math.round(Math.abs(bk.val))));
+              colWrap.appendChild(el('div', 'width:70%;max-width:26px;height:' + hPx + 'px;border-radius:5px;background:' + (isPos ? '#10B981' : '#EF4444') + ';transition:transform 0.15s'));
+              colWrap.appendChild(el('span', 'font-size:8.5px;font-weight:800;opacity:0.65', bk.lbl));
+              colWrap.onclick = function() {
+                barTip.textContent = bk.lbl + ': ' + (isPos ? '+$' : '-$') + Math.abs(bk.val).toFixed(2) + ' (' + bk.cnt + 'x)';
+              };
+              chartArea.appendChild(colWrap);
+            })(buckets[bIdx]);
+          }
+          smartCard.appendChild(chartArea);
+          wrap.appendChild(smartCard);
+        }
+        if (false) {
+
+        // 2. GRAFIK BATANG P/L PER TRADE (Gaya TradeZella)
+        
+          var barCard = el('div', 'padding:14px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol);
+          barCard.appendChild(el('div', 'font-size:10px;font-weight:800;opacity:0.75;margin-bottom:10px', '📊 P/L PER TRADE'));
+          var recent = list.slice(0, 10).reverse();
+          var maxAbs = 1;
+          for (var r1 = 0; r1 < recent.length; r1++) {
+            var a = Math.abs(recent.slice(r1, r1 + 1).pop().pnl);
+            if (a > maxAbs) maxAbs = a;
+          }
+          var bRow = el('div', 'display:grid;grid-template-columns:repeat(' + recent.length + ',1fr);gap:6px;align-items:center;height:110px;padding:6px 0');
+          for (var r2 = 0; r2 < recent.length; r2++) {
+            var trItem = recent.slice(r2, r2 + 1).pop();
+            var isWin = trItem.pnl >= 0;
+            var pct = Math.max(14, Math.round((Math.abs(trItem.pnl) / maxAbs) * 100));
+            var bCol = isWin ? '#10B981' : '#EF4444';
+
+            var colWrap = el('div', 'display:flex;flex-direction:column;height:100%;justify-content:center;align-items:center');
+            var topHalf = el('div', 'flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid rgba(148,163,184,0.25);padding-bottom:2px');
+            var botHalf = el('div', 'flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding-top:2px');
+
+            if (isWin) {
+              topHalf.appendChild(el('span', 'font-size:8px;font-weight:800;color:#10B981;margin-bottom:2px', '+' + Math.round(trItem.pnl)));
+              topHalf.appendChild(el('div', 'width:68%;max-width:24px;height:' + pct + '%;background:' + bCol + ';border-radius:4px 4px 0 0'));
+            } else {
+              botHalf.appendChild(el('div', 'width:68%;max-width:24px;height:' + pct + '%;background:' + bCol + ';border-radius:0 0 4px 4px'));
+              botHalf.appendChild(el('span', 'font-size:8px;font-weight:800;color:#EF4444;margin-top:2px', String(Math.round(trItem.pnl))));
+            }
+            colWrap.appendChild(topHalf);
+            colWrap.appendChild(botHalf);
+            bRow.appendChild(colWrap);
+          }
+          barCard.appendChild(bRow);
+          wrap.appendChild(barCard);
+
+          // 3. PERFORMANCE BY SESSION (Gaya Myfxbook Horizontal Bar)
+          var sessTotals = { Asia: 0, London: 0, 'New York': 0 };
+          for (var sIdx = 0; sIdx < list.length; sIdx++) {
+            var sIt = list.slice(sIdx, sIdx + 1).pop();
+            sessTotals[sIt.session] = (sessTotals[sIt.session] || 0) + sIt.pnl;
+          }
+          var sCard = el('div', 'padding:14px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:8px');
+          sCard.appendChild(el('div', 'font-size:10px;font-weight:800;opacity:0.75', '🌐 SESSION PERFORMANCE'));
+          var sNames = new Array('Asia', 'London', 'New York');
+          var maxSess = 1;
+          for (var sn = 0; sn < sNames.length; sn++) {
+            var sv = Math.abs(sessTotals[sNames.slice(sn, sn + 1).pop()] || 0);
+            if (sv > maxSess) maxSess = sv;
+          }
+          for (var sn2 = 0; sn2 < sNames.length; sn2++) {
+            var sName = sNames.slice(sn2, sn2 + 1).pop();
+            var valS = sessTotals[sName] || 0;
+            var wPct = Math.min(100, Math.round((Math.abs(valS) / maxSess) * 100));
+            var cBar = valS >= 0 ? '#10B981' : '#EF4444';
+
+            var line = el('div', 'display:flex;flex-direction:column;gap:3px');
+            var topL = el('div', 'display:flex;justify-content:space-between;font-size:11px;font-weight:800');
+            topL.appendChild(el('span', '', 'Sesi ' + sName));
+            topL.appendChild(el('span', 'color:' + cBar, (valS >= 0 ? '+$' : '-$') + Math.abs(valS).toFixed(2)));
+            var track = el('div', 'width:100%;height:7px;border-radius:6px;background:rgba(148,163,184,0.14);overflow:hidden');
+            track.appendChild(el('div', 'width:' + wPct + '%;height:100%;background:' + cBar + ';border-radius:6px'));
+            line.appendChild(topL);
+            line.appendChild(track);
+            sCard.appendChild(line);
+          }
+          wrap.appendChild(sCard);
+        }
+
+      }
+
+                else if (jSub === 'kalender') {
+        var cCard = el('div', 'padding:12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol);
+        var curD = new Date();
+        var calYm = getStr('tg_cal_ym', curD.getFullYear() + '-' + ('0' + (curD.getMonth() + 1)).slice(-2));
+        var ymParts = calYm.split('-');
+        var yr = parseInt(ymParts[0], 10) || curD.getFullYear();
+        var mo = (parseInt(ymParts[1], 10) || (curD.getMonth() + 1)) - 1;
+        var mNames = new Array('Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des');
+
+        var cHdr = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px');
+        cHdr.appendChild(el('span', 'font-size:10px;font-weight:800;opacity:0.75', '📅 DAILY P/L CALENDAR'));
+        var navM = el('div', 'display:flex;align-items:center;gap:6px');
+        var btnPrevM = el('button', 'border:none;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:900;cursor:pointer;background:rgba(148,163,184,0.18);color:' + fgMain, '◀');
+        var lblM = el('span', 'font-size:11px;font-weight:900;min-width:66px;text-align:center', mNames[mo] + ' ' + yr);
+        var btnNextM = el('button', 'border:none;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:900;cursor:pointer;background:rgba(148,163,184,0.18);color:' + fgMain, '▶');
+        btnPrevM.onclick = function() {
+          var pM = mo === 0 ? 11 : mo - 1, pY = mo === 0 ? yr - 1 : yr;
+          setVal('tg_cal_ym', pY + '-' + ('0' + (pM + 1)).slice(-2)); renderApp();
+        };
+        btnNextM.onclick = function() {
+          var nM = mo === 11 ? 0 : mo + 1, nY = mo === 11 ? yr + 1 : yr;
+          setVal('tg_cal_ym', nY + '-' + ('0' + (nM + 1)).slice(-2)); renderApp();
+        };
+        navM.appendChild(btnPrevM); navM.appendChild(lblM); navM.appendChild(btnNextM);
+        cHdr.appendChild(navM);
+        cCard.appendChild(cHdr);
+
+        var calGrid = el('div', 'display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center');
+        var days = new Date(yr, mo + 1, 0).getDate();
+        var selDay = getStr('tg_cal_sel', curD.toISOString().slice(0, 10));
+        for (var d = 1; d <= days; d++) {
+          (function(dayNum) {
+            var dKey = yr + '-' + ('0' + (mo + 1)).slice(-2) + '-' + ('0' + dayNum).slice(-2);
+            var sum = dayMap[dKey];
+            var bgC = 'rgba(148,163,184,0.1)', fgC = fgMain, sTxt = '-';
+            if (typeof sum === 'number') {
+              if (sum > 5) { bgC = 'rgba(16,185,129,0.22)'; fgC = '#10B981'; sTxt = '+' + Math.round(sum); }
+              else if (sum < 0) { bgC = 'rgba(239,68,68,0.22)'; fgC = '#EF4444'; sTxt = String(Math.round(sum)); }
+              else { bgC = 'rgba(37,99,235,0.22)'; fgC = '#60A5FA'; sTxt = 'BEP'; }
+            }
+            var isSel = selDay === dKey;
+            var cell = el('div', 'background:' + bgC + ';border-radius:8px;padding:5px 2px;font-size:10px;cursor:pointer;border:' + (isSel ? '1.5px solid #3B82F6' : '1px solid transparent'));
+            cell.appendChild(el('div', 'opacity:0.65;font-weight:700', String(dayNum)));
+            cell.appendChild(el('div', 'color:' + fgC + ';font-weight:900;margin-top:2px', sTxt));
+            cell.onclick = function() { setVal('tg_cal_sel', dKey); renderApp(); };
+            calGrid.appendChild(cell);
+          })(d);
+        }
+        cCard.appendChild(calGrid);
+        wrap.appendChild(cCard);
+
+        // RINCIAN TRANSAKSI PADA TANGGAL YANG DIKLIK
+        var dayTrades = new Array();
+        var dayNet = 0;
+        for (var dt = 0; dt < list.length; dt++) {
+          var trD = list.slice(dt, dt + 1).pop();
+          if (trD.date === selDay) {
+            dayTrades.push(trD);
+            dayNet += trD.pnl;
+          }
+        }
+        var detCard = el('div', 'padding:12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:6px');
+        var detHdr = el('div', 'display:flex;justify-content:space-between;align-items:center');
+        detHdr.appendChild(el('span', 'font-size:10px;font-weight:800;opacity:0.75', '📋 DETAIL ' + selDay + ' (' + dayTrades.length + ' TRADE)'));
+        if (dayTrades.length > 0) {
+          detHdr.appendChild(el('span', 'font-size:11px;font-weight:900;color:' + (dayNet >= 0 ? '#10B981' : '#EF4444'), (dayNet >= 0 ? '+$' : '-$') + Math.abs(dayNet).toFixed(2)));
+        }
+        detCard.appendChild(detHdr);
+        if (dayTrades.length === 0) {
+          detCard.appendChild(el('div', 'font-size:11px;opacity:0.6;text-align:center;padding:8px', 'Tidak ada transaksi pada tanggal ini'));
+        } else {
+          for (var j2 = 0; j2 < dayTrades.length; j2++) {
+            var it2 = dayTrades.slice(j2, j2 + 1).pop();
+            var r2 = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:rgba(148,163,184,0.08)');
+            var l2 = el('div');
+            l2.appendChild(el('div', 'font-size:11px;font-weight:800', it2.pair));
+            l2.appendChild(el('div', 'font-size:9px;opacity:0.65', 'Sesi ' + it2.session));
+            r2.appendChild(l2);
+            r2.appendChild(el('div', 'font-size:11px;font-weight:900;color:' + (it2.pnl >= 0 ? '#10B981' : '#EF4444'), (it2.pnl >= 0 ? '+' : '') + it2.pnl.toFixed(2) + ' USD'));
+            detCard.appendChild(r2);
+          }
+        }
+        wrap.appendChild(detCard);
+
+    }  else if (jSub === 'riwayat') {
+        var btnGrid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px');
+
+        var lblImp = el('label', 'background:#2563EB;color:#fff;padding:10px;border-radius:10px;font-size:11px;font-weight:800;text-align:center;cursor:pointer', '📥 Import MT5');
+        var fInp = document.createElement('input'); fInp.type = 'file'; fInp.accept = '*/*'; fInp.style.display = 'none';
+        fInp.onchange = function() {
+          if (fInp.files.length > 0) {
+            var rd = new FileReader();
+            rd.onload = function(e) { alert('Berhasil mengimpor ' + parseMT5Html(e.target.result) + ' transaksi!'); renderApp(); };
+            rd.readAsText(fInp.files.item(0));
+          }
+        };
+        lblImp.appendChild(fInp);
+
+        var bPaste = el('button', 'background:#0284C7;color:#fff;border:none;padding:10px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer', '📋 Paste MT5');
+                         bPaste.onclick = function() {
+          var ov = el('div', 'position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999');
+          var box = el('div', 'width:100%;max-width:400px;background:' + bgCard + ';color:' + fgMain + ';border:1px solid ' + borderCol + ';border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 40px rgba(0,0,0,0.4)');
+          box.appendChild(el('div', 'font-size:13px;font-weight:900', '📋 ' + L.pPrompt));
+          var ta = el('textarea', 'width:100%;height:120px;border-radius:12px;padding:10px;font-size:11px;font-family:monospace;resize:none;outline:none;background:' + (isDark ? '#0F172A' : '#F8FAFC') + ';color:' + fgMain + ';border:1px solid ' + borderCol);
+          ta.placeholder = 'XAUUSD • SELL 0.13 ...';
+          box.appendChild(ta);
+          var btnRow = el('div', 'display:flex;gap:8px;justify-content:flex-end');
+          var bCan = el('button', 'border:none;border-radius:10px;padding:8px 14px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(148,163,184,0.18);color:' + fgMain, L.mCan);
+          var bOk = el('button', 'border:none;border-radius:10px;padding:8px 16px;font-size:11px;font-weight:800;cursor:pointer;background:#2563EB;color:#FFFFFF', L.mImp);
+          bCan.onclick = function() { document.body.removeChild(ov); };
+          bOk.onclick = function() {
+            var raw = ta.value;
+            if (!raw) return;
+            var items = parseMT5Text(raw);
+            if (items.length === 0) { vzToast('0 trade', true); return; }
+            var added = 0;
+            for (var k = items.length - 1; k >= 0; k--) {
+              var it = items.slice(k, k + 1).pop();
+              var isDup = false;
+              for (var c = 0; c < list.length; c++) {
+                var ex = list.slice(c, c + 1).pop();
+                if (ex.date === it.date && ex.hour === it.hour && ex.pair === it.pair && Math.abs(ex.pnl - it.pnl) < 0.001) { isDup = true; break; }
+              }
+              if (!isDup) { addTrade(it.pair, it.pnl, it.session); added++; }
+            }
+            document.body.removeChild(ov);
+            renderApp();
+            vzToast('+' + added + ' MT5', false);
+          };
+          btnRow.appendChild(bCan); btnRow.appendChild(bOk);
+          box.appendChild(btnRow); ov.appendChild(box); document.body.appendChild(ov);
+          ta.focus();
+        };
+
+               
+        var bMan = el('button', 'background:rgba(16,185,129,0.18);color:#10B981;border:none;padding:10px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer', L.jMan);
+                        bMan.onclick = function() {
+          var ov = el('div', 'position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999');
+          var box = el('div', 'width:100%;max-width:340px;background:' + bgCard + ';color:' + fgMain + ';border:1px solid ' + borderCol + ';border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 40px rgba(0,0,0,0.4)');
+          box.appendChild(el('div', 'font-size:13px;font-weight:900', L.mManT));
+          var inp = el('input', 'width:100%;border-radius:10px;padding:10px;font-size:13px;font-weight:800;outline:none;background:' + (isDark ? '#0F172A' : '#F8FAFC') + ';color:' + fgMain + ';border:1px solid ' + borderCol);
+          inp.type = 'number'; inp.step = 'any'; inp.placeholder = L.mManPh;
+          box.appendChild(inp);
+          var btnRow = el('div', 'display:flex;gap:8px;justify-content:flex-end');
+          var bCan = el('button', 'border:none;border-radius:10px;padding:8px 14px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(148,163,184,0.18);color:' + fgMain, L.mCan);
+          var bOk = el('button', 'border:none;border-radius:10px;padding:8px 16px;font-size:11px;font-weight:800;cursor:pointer;background:#10B981;color:#FFFFFF', L.mSave);
+          bCan.onclick = function() { document.body.removeChild(ov); };
+          bOk.onclick = function() {
+            var val = parseFloat(inp.value);
+            if (!isNaN(val)) { addTrade(getStr(KEYS.PAIR, 'XAUUSD'), val, sessName); document.body.removeChild(ov); renderApp(); vzToast('OK!', false); }
+          };
+          btnRow.appendChild(bCan); btnRow.appendChild(bOk);
+          box.appendChild(btnRow); ov.appendChild(box); document.body.appendChild(ov);
+          inp.focus();
+        };
+
+
+
+        var bRst = el('button', 'background:rgba(239,68,68,0.18);color:#EF4444;border:none;padding:10px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer', 'Reset');
+                        bRst.onclick = function() {
+          vzConfirm(L.mRstT, L, bgCard, fgMain, borderCol, function() {
+            setVal(KEYS.LIST, '[]'); renderApp(); vzToast('OK!', false);
+          });
+        };
+
+
+        btnGrid.appendChild(lblImp); btnGrid.appendChild(bPaste);
+        btnGrid.appendChild(bMan); btnGrid.appendChild(bRst);
+        wrap.appendChild(btnGrid);
+
+        var rCard = el('div', 'padding:12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:6px');
+                var limVal = parseInt(getStr('tg_hist_lim', '15'), 10) || 15;
+        var rHdr = el('div', 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px');
+        rHdr.appendChild(el('span', 'font-size:10px;font-weight:800;opacity:0.75', 'TRADE HISTORY' + ' (' + list.length + ')'));
+        var limBox = el('div', 'display:flex;gap:4px');
+        var limOpts = new Array(15, 30, 50, 100, 9999);
+        for (var lo = 0; lo < limOpts.length; lo++) {
+          (function(optN) {
+            var isActL = limVal === optN;
+            var lb = el('button', 'border:none;border-radius:6px;padding:2px 6px;font-size:9px;font-weight:800;cursor:pointer;background:' + (isActL ? '#3B82F6' : 'rgba(148,163,184,0.16)') + ';color:' + (isActL ? '#FFFFFF' : fgMain), optN === 9999 ? 'ALL' : String(optN));
+            lb.onclick = function() { setVal('tg_hist_lim', String(optN)); renderApp(); };
+            limBox.appendChild(lb);
+          })(limOpts.slice(lo, lo + 1).pop());
+        }
+        rHdr.appendChild(limBox);
+        rCard.appendChild(rHdr);
+
+        if (list.length === 0) {
+          rCard.appendChild(el('div', 'text-align:center;padding:14px;font-size:11px;opacity:0.6', L.jEmpty));
+        } else {
+          var show = list.slice(0, limVal);
+          while (show.length > 0) {
+            var it = show.shift();
+            var col = it.type === 'LOSS' ? '#EF4444' : (it.type === 'BEP' ? '#60A5FA' : '#10B981');
+            var row = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;background:rgba(148,163,184,0.08);font-size:12px');
+            var lf = el('div');
+            lf.appendChild(el('div', 'font-weight:800', it.pair + (it.tilt ? ' ⚠️ TILT' : '')));
+            lf.appendChild(el('div', 'font-size:10px;opacity:0.65', it.date + ' • ' + it.time + ' • Sesi ' + it.session));
+            row.appendChild(lf);
+            row.appendChild(el('div', 'font-weight:900;color:' + col, (it.pnl >= 0 ? '+' : '') + it.pnl.toFixed(2) + ' USD'));
+            rCard.appendChild(row);
+          }
+        }
+                wrap.appendChild(rCard);
+
+        var bkCard = el('div', 'padding:12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:8px');
+        bkCard.appendChild(el('div', 'font-size:10px;font-weight:800;opacity:0.75', '💾 BACKUP & RESTORE DATA'));
+        var bkRow = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px');
+        var bExp = el('button', 'border:none;border-radius:10px;padding:9px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(37,99,235,0.16);color:#3B82F6', '📤 Copy Backup');
+        var bImpBk = el('button', 'border:none;border-radius:10px;padding:9px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(16,185,129,0.16);color:#10B981', '📥 Restore Data');
+        bExp.onclick = function() {
+          var payload = JSON.stringify({ bal: getStr(KEYS.BAL, '1000'), list: loadTrades() });
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(payload);
+          vzToast('Backup copied to clipboard!', false);
+        };
+        bImpBk.onclick = function() {
+          var ov = el('div', 'position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999');
+          var box = el('div', 'width:100%;max-width:380px;background:' + bgCard + ';color:' + fgMain + ';border:1px solid ' + borderCol + ';border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px');
+          box.appendChild(el('div', 'font-size:13px;font-weight:900', '📥 Paste Backup JSON'));
+          var ta = el('textarea', 'width:100%;height:100px;border-radius:12px;padding:10px;font-size:10px;font-family:monospace;resize:none;outline:none;background:' + (isDark ? '#0F172A' : '#F8FAFC') + ';color:' + fgMain + ';border:1px solid ' + borderCol);
+          box.appendChild(ta);
+          var rBtn = el('div', 'display:flex;gap:8px;justify-content:flex-end');
+          var bNo = el('button', 'border:none;border-radius:10px;padding:8px 14px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(148,163,184,0.18);color:' + fgMain, L.mCan);
+          var bYes = el('button', 'border:none;border-radius:10px;padding:8px 16px;font-size:11px;font-weight:800;cursor:pointer;background:#10B981;color:#FFFFFF', 'RESTORE');
+          bNo.onclick = function() { document.body.removeChild(ov); };
+          bYes.onclick = function() {
+            try {
+              var obj = JSON.parse(ta.value);
+              if (obj && Array.isArray(obj.list)) {
+                saveTrades(obj.list);
+                if (obj.bal) setVal(KEYS.BAL, String(obj.bal));
+                document.body.removeChild(ov); renderApp();
+                vzToast('Restored ' + obj.list.length + ' trades!', false);
+              }
+            } catch (e) { vzToast('Invalid backup format.', true); }
+          };
+          rBtn.appendChild(bNo); rBtn.appendChild(bYes);
+          box.appendChild(rBtn); ov.appendChild(box); document.body.appendChild(ov);
+        };
+        bkRow.appendChild(bExp); bkRow.appendChild(bImpBk);
+        bkCard.appendChild(bkRow);
+        wrap.appendChild(bkCard);
+      }
+    }
+
+    if (tab === 'news') {
+      fetchLiveGeoNews();
+      var nFilter = getStr('vz_news_flt', 'ALL');
+      var fBar = el('div', 'display:flex;gap:5px;flex-wrap:wrap;align-items:center');
+      var fOpts = new Array(
+        { k: 'ALL', lb: 'ALL' },
+        { k: 'GEO', lb: '🌐 GLOBAL / ISSUE' },
+        { k: 'USD', lb: '🇺🇸 USD' },
+        { k: 'EUR', lb: '🇪🇺 EUR' },
+        { k: 'GBP', lb: '🇬🇧 GBP' },
+        { k: 'JPY', lb: '🇯🇵 JPY' },
+        { k: 'CRYPTO', lb: '🪙 GOLD & BTC' }
+      );
+      for (var fo = 0; fo < fOpts.length; fo++) {
+        (function(opt) {
+          var actF = nFilter === opt.k;
+          var fb = el('button', 'border:none;border-radius:8px;padding:5px 8px;font-size:10px;font-weight:800;cursor:pointer;background:' + (actF ? '#2563EB' : bgCard) + ';color:' + (actF ? '#FFFFFF' : fgMain) + ';border:1px solid ' + borderCol, opt.lb);
+          fb.onclick = function() { setVal('vz_news_flt', opt.k); renderApp(); };
+          fBar.appendChild(fb);
+        })(fOpts.slice(fo, fo + 1).pop());
+      }
+      var bRefN = el('button', 'border:none;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer;background:rgba(16,185,129,0.16);color:#10B981', '🔄 Live');
+      bRefN.onclick = function() { setVal('vz_news_ts', '0'); fetchLiveGeoNews(); vzToast('Refreshing live market news...', false); };
+      fBar.appendChild(bRefN);
+      wrap.appendChild(fBar);
+
+      var newsList = getMonthlyNewsItems(L);
+      for (var nw = 0; nw < newsList.length; nw++) {
+        var nItem = newsList.slice(nw, nw + 1).pop();
+        if (nFilter !== 'ALL' && nItem.pair !== nFilter && nItem.pair !== 'ALL') continue;
+        var isHigh = /NFP|CPI|PPI|FOMC/i.test(nItem.title);
+        var isMed = !isHigh && (nItem.pair === 'GBP' || nItem.pair === 'EUR' || nItem.pair === 'JPY');
+        var impCol = isHigh ? '#EF4444' : (isMed ? '#F59E0B' : borderCol);
+        var nCard = el('div', 'padding:12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ((isHigh || isMed) ? ';border-left:4px solid ' + impCol : ''));
+        var nTop = el('div', 'display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px');
+        nTop.appendChild(el('span', 'font-size:11px;font-weight:900;line-height:1.35', nItem.title));
+        if (isHigh || isMed) {
+          var impBg = isHigh ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.16)';
+          var impTxt = isHigh ? '🚨 HIGH' : '🟠 MED';
+          nTop.appendChild(el('span', 'font-size:9px;font-weight:900;color:' + impCol + ';background:' + impBg + ';padding:2px 6px;border-radius:6px;white-space:nowrap', impTxt));
+        }
+        nCard.appendChild(nTop);
+        nCard.appendChild(el('div', 'font-size:10px;opacity:0.75;line-height:1.4', nItem.desc));
+        wrap.appendChild(nCard);
+
+
+
+      }
+    }
+
+
+    root.appendChild(wrap);
+
+        var navBg = isDark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.96)';
+    var navBorder = isDark ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.1)';
+    var nav = el('div', 'position:fixed;bottom:12px;left:12px;right:12px;max-width:456px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;border-radius:20px;background:' + navBg + ';backdrop-filter:blur(12px);border:1px solid ' + navBorder + ';box-shadow:0 8px 24px rgba(0,0,0,' + (isDark ? '0.45' : '0.08') + ');z-index:999');
+    var navItems = new Array(
+      { k: 'guard', ic: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>', lb: L.tGuard },
+      { k: 'levels', ic: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="19" y2="18"/><circle cx="19" cy="12" r="2"/></svg>', lb: L.tLevels },
+      { k: 'jurnal', ic: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>', lb: L.tJurnal },
+      { k: 'news', ic: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>', lb: L.tNews }
+    );
+    for (var nv = 0; nv < navItems.length; nv++) {
+      (function(ni) {
+        var active = tab === ni.k;
+        var actBg = isDark ? 'rgba(59,130,246,0.22)' : 'rgba(37,99,235,0.12)';
+        var actCol = isDark ? '#60A5FA' : '#2563EB';
+        var inactCol = isDark ? '#94A3B8' : '#64748B';
+        var nb = el('button', 'border:none;border-radius:14px;padding:7px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:800;background:' + (active ? actBg : 'transparent') + ';color:' + (active ? actCol : inactCol));
+        var icSpan = el('span', 'display:flex;align-items:center;justify-content:center;height:18px');
+        icSpan.innerHTML = ni.ic;
+        nb.appendChild(icSpan);
+        nb.appendChild(el('span', '', ni.lb));
+        nb.onclick = function() { setVal(KEYS.TAB, ni.k); renderApp(); };
+        nav.appendChild(nb);
+      })(navItems.slice(nv, nv + 1).pop());
+    }
+
+    root.appendChild(nav);
+      // MESIN AUTO-TRANSLATE MENYELURUH (6 BAHASA) + PEMBARUAN PANDUAN
+    if (langCode !== 'en' || true) {
+      var dictAll = {
+        id: {
+          'PAIR': 'PASANGAN', 'ENTRY / RUNNING (MT5)': 'ENTRY / HARGA SAAT INI', 'HIGH': 'TERTINGGI (HIGH)', 'LOW': 'TERENDAH (LOW)', 'CLOSE (D1)': 'PENUTUPAN (D1)',
+          'GUARD CONSISTENCY SCORE': 'SKOR KONSISTENSI DISIPLIN', 'RECOVERY SHIELD': 'PERISAI PEMULIHAN', 'EQUITY CURVE (GROWTH)': 'KURVA EKUITAS (PERTUMBUHAN)',
+          'P/L PER TRADE': 'PROFIT/LOSS PER TRANSAKSI', 'SESSION PERFORMANCE': 'PERFORMA PER SESI', 'DAILY P/L CALENDAR': 'KALENDER HARIAN P/L',
+          'TRADE HISTORY': 'RIWAYAT TRANSAKSI', 'BACKUP & RESTORE DATA': 'CADANGKAN & PULIHKAN DATA', 'Copy Backup': 'Salin Backup', 'Restore Data': 'Pulihkan Data',
+          'Paste MT5': 'Tempel MT5', '+ Manual Entry': '+ Input Manual', 'Import MT5': 'Impor MT5'
+        },
+        en: {
+          'Des ': 'Dec ', 'Jan ': 'Jan ', 'Feb ': 'Feb ', 'Mar ': 'Mar ', 'Apr ': 'Apr ', 'Mei ': 'May ', 'Jun ': 'Jun ', 'Jul ': 'Jul ', 'Agu ': 'Aug ', 'Sep ': 'Sep ', 'Okt ': 'Oct ', 'Nov ': 'Nov ',
+          'Sesi Asia': 'Asian Session', 'Sesi London': 'London Session', 'Sesi New York': 'New York Session'
+        },
+        ja: {
+          'PAIR': '通貨ペア', 'ENTRY / RUNNING (MT5)': 'エントリー / 現在値', 'HIGH': '高値 (HIGH)', 'LOW': '安値 (LOW)', 'CLOSE (D1)': '終値 (D1)',
+          'GUARD CONSISTENCY SCORE': '規律一貫性スコア', 'RECOVERY SHIELD': 'リカバリーシールド', 'EQUITY CURVE (GROWTH)': '資産曲線 (推移)',
+          'P/L PER TRADE': 'トレード別損益', 'SESSION PERFORMANCE': 'セッション別成績', 'DAILY P/L CALENDAR': '日次損益カレンダー',
+          'TRADE HISTORY': '取引履歴', 'BACKUP & RESTORE DATA': 'バックアップと復元', 'Copy Backup': 'バックアップコピー', 'Restore Data': 'データ復元',
+          'Paste MT5': 'MT5貼付', '+ Manual Entry': '+ 手動入力', 'Import MT5': 'MT5読込', 'Des ': '12月 ', 'Sesi Asia': 'アジア時間', 'Sesi London': 'ロンドン時間', 'Sesi New York': 'NY時間'
+        },
+        zh: {
+          'PAIR': '交易品种', 'ENTRY / RUNNING (MT5)': '入场 / 当前价格', 'HIGH': '最高价 (HIGH)', 'LOW': '最低价 (LOW)', 'CLOSE (D1)': '收盘价 (D1)',
+          'GUARD CONSISTENCY SCORE': '风控纪律评分', 'RECOVERY SHIELD': '回撤保护盾', 'EQUITY CURVE (GROWTH)': '资金净值曲线',
+          'P/L PER TRADE': '单笔盈亏分布', 'SESSION PERFORMANCE': '交易时段表现', 'DAILY P/L CALENDAR': '每日盈亏日历',
+          'TRADE HISTORY': '历史交易记录', 'BACKUP & RESTORE DATA': '数据备份与恢复', 'Copy Backup': '复制备份', 'Restore Data': '恢复数据',
+          'Paste MT5': '粘贴MT5', '+ Manual Entry': '+ 手动录入', 'Import MT5': '导入MT5', 'Des ': '12月 ', 'Sesi Asia': '亚洲盘', 'Sesi London': '伦敦盘', 'Sesi New York': '美盘'
+        },
+        ru: {
+          'PAIR': 'ВАЛЮТНАЯ ПАРА', 'ENTRY / RUNNING (MT5)': 'ВХОД / ТЕКУЩАЯ ЦЕНА', 'HIGH': 'МАКСИМУМ', 'LOW': 'МИНИМУМ', 'CLOSE (D1)': 'ЗАКРЫТИЕ (D1)',
+          'GUARD CONSISTENCY SCORE': 'ОЦЕНКА ДИСЦИПЛИНЫ', 'RECOVERY SHIELD': 'ЩИТ ВОССТАНОВЛЕНИЯ', 'EQUITY CURVE (GROWTH)': 'КРИВАЯ КАПИТАЛА',
+          'P/L PER TRADE': 'ПРИБЫЛЬ/УБЫТОК ПО СДЕЛКАМ', 'SESSION PERFORMANCE': 'РЕЗУЛЬТАТ ПО СЕССИЯМ', 'DAILY P/L CALENDAR': 'КАЛЕНДАРЬ P/L',
+          'TRADE HISTORY': 'ИСТОРИЯ СДЕЛОК', 'BACKUP & RESTORE DATA': 'РЕЗЕРВНОЕ КОПИРОВАНИЕ', 'Copy Backup': 'Копировать бэкап', 'Restore Data': 'Восстановить',
+          'Paste MT5': 'Вставить MT5', '+ Manual Entry': '+ Вручную', 'Import MT5': 'Импорт MT5', 'Des ': 'Дек ', 'Sesi Asia': 'Азия', 'Sesi London': 'Лондон', 'Sesi New York': 'Нью-Йорк'
+        },
+        es: {
+          'PAIR': 'PAR / ACTIVO', 'ENTRY / RUNNING (MT5)': 'ENTRADA / PRECIO ACTUAL', 'HIGH': 'MÁXIMO', 'LOW': 'MÍNIMO', 'CLOSE (D1)': 'CIERRE (D1)',
+          'GUARD CONSISTENCY SCORE': 'PUNTAJE DE DISCIPLINA', 'RECOVERY SHIELD': 'ESCUDO DE RECUPERACIÓN', 'EQUITY CURVE (GROWTH)': 'CURVA DE CAPITAL',
+          'P/L PER TRADE': 'GANANCIA/PÉRDIDA POR TRADE', 'SESSION PERFORMANCE': 'RENDIMIENTO POR SESIÓN', 'DAILY P/L CALENDAR': 'CALENDARIO DIARIO P/L',
+          'TRADE HISTORY': 'HISTORIAL DE OPERACIONES', 'BACKUP & RESTORE DATA': 'RESPALDO Y RESTAURACIÓN', 'Copy Backup': 'Copiar Respaldo', 'Restore Data': 'Restaurar',
+          'Paste MT5': 'Pegar MT5', '+ Manual Entry': '+ Manual', 'Import MT5': 'Importar MT5', 'Des ': 'Dic ', 'Sesi Asia': 'Sesión Asia', 'Sesi London': 'Sesión Londres', 'Sesi New York': 'Sesión NY'
+        }
+      };
+      var activeMap = dictAll[langCode] || {};
+            var sMap = { id: 'JURNAL TRADING & RISIKO', ja: 'トレード日誌 & リスク管理', zh: '交易日志与风险控制', ru: 'ТОРГОВЫЙ ЖУРНАЛ И РИСК', es: 'DIARIO DE TRADING Y RIESGO' };
+      var rMap = { id: 'Atur Ulang', ja: 'リセット', zh: '重置', ru: 'Сброс', es: 'Reiniciar' };
+      if (sMap[langCode]) activeMap['TRADE JOURNAL & RISK'] = sMap[langCode];
+      if (rMap[langCode]) activeMap['Reset'] = rMap[langCode];
+
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+      var tNode;
+      while ((tNode = walker.nextNode())) {
+        var orig = tNode.nodeValue;
+        if (!orig || !orig.trim()) continue;
+        var updated = orig;
+        for (var k in activeMap) {
+          if (Object.prototype.hasOwnProperty.call(activeMap, k) && updated.indexOf(k) !== -1) {
+            updated = updated.split(k).join(activeMap[k]);
+          }
+        }
+        if (updated !== orig) tNode.nodeValue = updated;
+      }
+      if (!window._vzToastWrapped && typeof vzToast === 'function') {
+        var origToast = vzToast;
+        vzToast = function(msg, isErr) {
+          var m = String(msg || '');
+          var tRep = {
+            id: { 'SELL • SL:': 'SELL • SL:', 'BUY • SL:': 'BUY • SL:', 'Offline mode': 'Mode offline (isi manual)' },
+            ja: { 'SELL • SL:': '売り • 損切り:', 'BUY • SL:': '買い • 損切り:', 'pts': 'ポイント', 'Offline mode': 'オフラインモード' },
+            zh: { 'SELL • SL:': '卖出 • 止损:', 'BUY • SL:': '买入 • 止损:', 'pts': '点', 'Offline mode': '离线模式' },
+            ru: { 'SELL • SL:': 'ПРОДАЖА • SL:', 'BUY • SL:': 'ПОКУПКА • SL:', 'pts': 'п.', 'Offline mode': 'Офлайн режим' },
+            es: { 'SELL • SL:': 'VENTA • SL:', 'BUY • SL:': 'COMPRA • SL:', 'pts': 'pts', 'Offline mode': 'Modo sin conexión' }
+          };
+          var tm = tRep[langCode] || {};
+          for (var tk in tm) {
+            if (Object.prototype.hasOwnProperty.call(tm, tk)) m = m.split(tk).join(tm[tk]);
+          }
+          origToast(m, isErr);
+        };
+        window._vzToastWrapped = true;
+      }
+    }
+    if (!getStr('vz_guide_seen', '') && !window._vzGuideAutoShown) {
+      window._vzGuideAutoShown = true;
+      setTimeout(function() {
+        if (btnGuide && !getStr('vz_guide_seen', '')) {
+          setVal('vz_guide_seen', '1');
+          btnGuide.click();
+        }
+      }, 900);
+    }
+
+
+ }
+  renderApp();
+  setInterval(function() {
+    var cb = document.getElementById('v2ClockBadge');
+    if (cb) {
+      var L = LANGS[getStr(KEYS.LANG, 'id')] || LANGS.id;
+      cb.textContent = getClock(L);
+    }
+  }, 1000);
+})();
