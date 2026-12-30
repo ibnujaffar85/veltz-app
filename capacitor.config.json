@@ -1,0 +1,6 @@
+{
+  "appId": "com.veltz.journal",
+  "appName": "VeltZ",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
