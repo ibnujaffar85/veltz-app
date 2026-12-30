@@ -16,11 +16,26 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Install Capacitor & Build Android
+      - name: Install Capacitor & Generate VZ Icon
         run: |
           npm install
           npx cap add android
           npx cap copy android
+          pip install pillow
+          python3 -c "
+          from PIL import Image, ImageDraw
+          import glob, os
+          img = Image.new('RGBA', (512, 512), (6, 9, 19, 255))
+          d = ImageDraw.Draw(img)
+          d.rounded_rectangle([18, 18, 494, 494], radius=110, fill=(11, 19, 36, 255), outline=(56, 189, 248, 90), width=6)
+          d.polygon([(95,135),(155,135),(205,275),(265,135),(320,135),(220,385),(185,385)], fill=(56, 189, 248, 255))
+          d.polygon([(245,135),(415,135),(310,325),(415,325),(415,385),(225,385),(330,195),(245,195)], fill=(16, 185, 129, 255))
+          for p in glob.glob('android/app/src/main/res/mipmap-*/ic_launcher*.png'):
+              s = Image.open(p).size
+              img.resize(s, Image.LANCZOS).save(p)
+          for x in glob.glob('android/app/src/main/res/mipmap-anydpi-v26/*.xml'):
+              os.remove(x)
+          "
           cd android && chmod +x gradlew && ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
