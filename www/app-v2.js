@@ -13,8 +13,9 @@
       lock: '🔒 CENTANG', ready: '✅ SIAP ENTRY',
       sAsia: '🌏 SESI ASIA', sLon: '🇬🇧 SESI LONDON', sOvl: '🔥 OVERLAP LONDON + NY', sNy: '🇺🇸 SESI NEW YORK', sRoll: '⛔ DAILY ROLLOVER',
       vLow: 'Vol: RENDAH • TENANG', vHigh: 'Vol: TINGGI • AKTIF', vMax: 'Vol: SANGAT TINGGI • EKSTREM', vRoll: 'Vol: TIPIS • SPREAD LEBAR',
-      dAsia: 'Range sempit • Spare SL aman: 250–350 pts', dLon: 'Breakout awal sesi • Spare SL aman: 350–450 pts',
-      dOvl: 'Puncak likuiditas XAUUSD • Spare SL aman: 450–600 pts', dNy: 'Momentum lanjutan AS • Spare SL aman: 350–500 pts',
+            dAsia: 'Range sempit • Spare SL aman: 300–500 pts', dLon: 'Likuiditas meningkat • Spare SL aman: 500–800 pts',
+      dOvl: 'Puncak likuiditas XAUUSD • Spare SL aman: 800–1200 pts', dNy: 'Momentum dolar & rilis data AS • Spare SL aman: 600–1000 pts',
+
       dRoll: 'Pergantian hari broker • Hindari entry baru!',
       subSum: '📈 Ringkasan', subCal: '📅 Kalender', subHist: '🧾 Riwayat MT5',
       nNfp: 'Aktual > Forecast = USD Kuat (XAU/BTC turun). Aktual < Forecast = Gold & BTC naik.',
@@ -34,8 +35,9 @@
       lock: '🔒 CHECK ALL', ready: '✅ READY TO TRADE',
       sAsia: '🌏 ASIAN SESSION', sLon: '🇬🇧 LONDON SESSION', sOvl: '🔥 LONDON + NY OVERLAP', sNy: '🇺🇸 NEW YORK SESSION', sRoll: '⛔ DAILY ROLLOVER',
       vLow: 'Vol: LOW • CALM', vHigh: 'Vol: HIGH • ACTIVE', vMax: 'Vol: VERY HIGH • EXTREME', vRoll: 'Vol: THIN • WIDE SPREAD',
-      dAsia: 'Tight range • Safe SL buffer: 250–350 pts', dLon: 'Early session breakout • Safe SL buffer: 350–450 pts',
-      dOvl: 'Peak XAUUSD liquidity • Safe SL buffer: 450–600 pts', dNy: 'US momentum continuation • Safe SL buffer: 350–500 pts',
+            dAsia: 'Tight range • Safe SL buffer: 300–500 pts', dLon: 'Rising liquidity • Safe SL buffer: 500–800 pts',
+      dOvl: 'Peak XAUUSD liquidity • Safe SL buffer: 800–1200 pts', dNy: 'USD momentum & US data • Safe SL buffer: 600–1000 pts',
+
       dRoll: 'Broker day switch • Avoid new entries!',
       subSum: '📈 Summary', subCal: '📅 Calendar', subHist: '🧾 MT5 History',
       nNfp: 'Actual > Forecast = Strong USD (XAU/BTC drop). Actual < Forecast = Gold & BTC rally.',
@@ -768,13 +770,19 @@
         var shieldCard = el('div', 'padding:13px 14px;border-radius:16px;background:' + (isLocked ? 'rgba(239,68,68,0.14)' : bgCard) + ';border:1px solid ' + (isLocked ? 'rgba(239,68,68,0.45)' : borderCol) + ';display:flex;flex-direction:column;gap:8px');
         var shTop = el('div', 'display:flex;justify-content:space-between;align-items:center');
         shTop.appendChild(el('span', 'font-size:9.5px;font-weight:900;letter-spacing:0.4px;color:' + (isLocked ? '#EF4444' : 'inherit'), isLocked ? '⛔ DAILY LOSS LIMIT TERCAPAI' : '🛡️ DAILY RISK SHIELD (HARI INI)'));
-        var bLim = el('button', 'border:1px solid ' + borderCol + ';border-radius:8px;padding:3px 8px;font-size:9.5px;font-weight:900;cursor:pointer;background:rgba(125,125,125,0.08);color:inherit', 'Batas: ' + dLimitPct + '% (-$' + maxDailyLoss.toFixed(0) + ') ✎');
-        bLim.onclick = function() {
-          var nextL = dLimitPct === 4 ? 6 : (dLimitPct === 6 ? 8 : (dLimitPct === 8 ? 10 : 4));
-          setVal('vz_dlimit_pct', String(nextL));
-          renderApp();
+                var limBox = el('div', 'display:flex;align-items:center;gap:4px');
+        limBox.appendChild(el('span', 'font-size:9.5px;font-weight:800;opacity:0.75', 'Batas %:'));
+        var inpLim = el('input', 'width:44px;padding:3px 5px;border-radius:7px;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.12);color:#EF4444;font-size:10px;font-weight:900;text-align:center');
+        inpLim.type = 'number'; inpLim.step = '0.5'; inpLim.value = String(dLimitPct);
+        inpLim.onchange = function() {
+          var v = parseFloat(inpLim.value);
+          if (!isNaN(v) && v > 0) { setVal('vz_dlimit_pct', String(v)); renderApp(); }
         };
-        shTop.appendChild(bLim);
+        limBox.appendChild(inpLim);
+              limBox.appendChild(el('span', 'font-size:9.5px;font-weight:900;color:#EF4444', '(-$' + Math.round(maxDailyLoss) + ')'));
+
+        shTop.appendChild(limBox);
+
         shieldCard.appendChild(shTop);
 
         var shMid = el('div', 'display:flex;justify-content:space-between;align-items:baseline');
@@ -2041,6 +2049,27 @@
           var raw = ta.value;
           if (!raw) return;
           var items = parseMT5Text(raw);
+                     var safeItems = new Array();
+          for (var si = 0; si < items.length; si++) {
+            var sIt = items[si];
+            var numV = Math.abs(parseFloat(sIt.val));
+            if (isNaN(numV) || numV > 1500) continue;
+            if (sIt.time && sIt.time.indexOf(':') !== -1) {
+              var tp = sIt.time.split(':');
+              var hh = parseInt(tp[0], 10);
+              var mm = tp[1] || '00';
+              var moNum = sIt.date ? parseInt(sIt.date.split('-')[1], 10) : 12;
+              var addH = (moNum >= 3 && moNum <= 10) ? 4 : 5;
+              if (!isNaN(hh)) {
+                var wibH = (hh + addH) % 24;
+                sIt.time = (wibH < 10 ? '0' : '') + wibH + ':' + mm;
+                sIt.session = (wibH >= 6 && wibH < 15) ? 'Asia' : ((wibH >= 15 && wibH < 20) ? 'London' : ((wibH >= 20) ? 'Overlap' : 'NY'));
+              }
+            }
+            safeItems.push(sIt);
+          }
+          items = safeItems;
+         
           if (items.length === 0) { vzToast('Format MT5 tidak terbaca', true); return; }
           var cleanOld = new Array();
           var curList = loadTrades();
@@ -2170,18 +2199,66 @@
         if (list.length === 0) {
           rCard.appendChild(el('div', 'text-align:center;padding:14px;font-size:11px;opacity:0.6', L.jEmpty));
         } else {
-          var show = list.slice(0, limVal);
-          while (show.length > 0) {
-            var it = show.shift();
-            var col = it.type === 'LOSS' ? '#EF4444' : (it.type === 'BEP' ? '#60A5FA' : '#10B981');
-            var row = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;background:rgba(148,163,184,0.08);font-size:12px');
-            var lf = el('div');
-            lf.appendChild(el('div', 'font-weight:800', it.pair + (it.tilt ? ' ⚠️ TILT' : '')));
-            lf.appendChild(el('div', 'font-size:10px;opacity:0.65', it.date + ' • ' + it.time + ' • Sesi ' + it.session));
-            row.appendChild(lf);
-            row.appendChild(el('div', 'font-weight:900;color:' + col, (it.pnl >= 0 ? '+' : '') + it.pnl.toFixed(2) + ' USD'));
-            rCard.appendChild(row);
+                    var show = list.slice(0, limVal);
+          for (var ri = 0; ri < show.length; ri++) {
+            (function(it, idxItem) {
+              var col = it.type === 'LOSS' ? '#EF4444' : '#10B981';
+              var row = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-bottom:1px dashed ' + borderCol);
+              var lf = el('div', 'flex:1;min-width:0');
+              lf.appendChild(el('div', 'font-size:11px;font-weight:900', it.pair));
+              lf.appendChild(el('div', 'font-size:9px;opacity:0.65;margin-top:2px', it.date + ' • ' + (it.time || '') + ' • Sesi ' + (it.session || '')));
+              row.appendChild(lf);
+
+              var rt = el('div', 'display:flex;align-items:center;gap:5px');
+              var pNum = parseFloat(it.pnl) || 0;
+              rt.appendChild(el('span', 'font-size:11px;font-weight:900;color:' + col, (pNum >= 0 ? '+' : '-') + '$' + Math.abs(pNum).toFixed(2)));
+
+              var bEd = el('button', 'border:none;border-radius:6px;padding:4px 6px;font-size:9.5px;cursor:pointer;background:rgba(59,130,246,0.15);color:#3B82F6', '✏️');
+              bEd.onclick = function() {
+                var ovE = el('div', 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;padding:16px');
+                var bxE = el('div', 'width:100%;max-width:300px;background:' + bgCard + ';border:1px solid ' + borderCol + ';border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px');
+                bxE.appendChild(el('div', 'font-size:12px;font-weight:900', 'Edit ' + it.pair));
+                var inpP = el('input', 'padding:8px;border-radius:8px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.1);color:inherit;font-size:12px;font-weight:800');
+                inpP.type = 'number'; inpP.step = '0.01'; inpP.value = String(pNum);
+                var selS = el('select', 'padding:8px;border-radius:8px;border:1px solid ' + borderCol + ';background:' + bgCard + ';color:inherit;font-size:11.5px;font-weight:800');
+                var sList = new Array('Asia', 'London', 'Overlap', 'NY');
+                for (var sl = 0; sl < sList.length; sl++) {
+                  var op = el('option', '', sList[sl]); op.value = sList[sl];
+                  if (it.session === sList[sl]) op.selected = true;
+                  selS.appendChild(op);
+                }
+                var rB = el('div', 'display:flex;justify-content:flex-end;gap:6px');
+                var bBtl = el('button', 'border:none;border-radius:7px;padding:6px 10px;font-size:10px;font-weight:900;background:rgba(125,125,125,0.16);color:inherit', 'BATAL');
+                var bSmp = el('button', 'border:none;border-radius:7px;padding:6px 12px;font-size:10px;font-weight:900;background:#10B981;color:#fff', 'SIMPAN');
+                bBtl.onclick = function() { document.body.removeChild(ovE); };
+                bSmp.onclick = function() {
+                  var nv = parseFloat(inpP.value);
+                  if (!isNaN(nv)) {
+                    var allT = loadTrades();
+                    allT[idxItem].pnl = nv;
+                    allT[idxItem].type = nv >= 0 ? 'WIN' : 'LOSS';
+                    allT[idxItem].session = selS.value;
+                    saveTrades(allT); document.body.removeChild(ovE); renderApp(); vzToast('Transaksi diperbarui', false);
+                  }
+                };
+                rB.appendChild(bBtl); rB.appendChild(bSmp);
+                bxE.appendChild(inpP); bxE.appendChild(selS); bxE.appendChild(rB);
+                ovE.appendChild(bxE); document.body.appendChild(ovE);
+              };
+
+              var bDl = el('button', 'border:none;border-radius:6px;padding:4px 6px;font-size:9.5px;cursor:pointer;background:rgba(239,68,68,0.15);color:#EF4444', '🗑️');
+              bDl.onclick = function() {
+                var allT = loadTrades();
+                allT.splice(idxItem, 1);
+                saveTrades(allT); renderApp(); vzToast('Transaksi dihapus', false);
+              };
+
+              rt.appendChild(bEd); rt.appendChild(bDl);
+              row.appendChild(rt);
+              rCard.appendChild(row);
+            })(show.slice(ri, ri + 1).pop(), ri);
           }
+
         }
                 wrap.appendChild(rCard);
 
