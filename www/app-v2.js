@@ -1076,7 +1076,8 @@
                       var pair = String(getStr(KEYS.PAIR, 'XAUUSD'));
         var entry = getNum(KEYS.ENTRY, 3590), high = getNum(KEYS.HIGH, 3640), low = getNum(KEYS.LOW, 3568.5), close = getNum(KEYS.CLOSE, 3595);
         var dec2 = pair.indexOf('JPY') !== -1 ? 3 : (pair.indexOf('BTC') !== -1 || pair.indexOf('XAU') !== -1 ? 2 : 5);
-        var ptM = pair.indexOf('JPY') !== -1 ? 100 : (pair.indexOf('BTC') !== -1 ? 1 : (pair.indexOf('XAU') !== -1 ? 10 : 10000));
+              var ptM = (pair.indexOf('XAU') !== -1 || pair.indexOf('BTC') !== -1) ? 100 : (pair.indexOf('JPY') !== -1 ? 1000 : 100000);
+
         var pp2 = (high + low + close) / 3, eq2 = (high + low) / 2;
 
         var topInfo = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:2px 2px');
@@ -1106,22 +1107,30 @@
         biasCard.appendChild(bL); biasCard.appendChild(bR); wrap.appendChild(biasCard);
 
 
-              var bufPts = parseInt(getStr('vz_sl_buf', '80'), 10);
-        if (isNaN(bufPts)) bufPts = 80;
+               var bufPts = parseInt(getStr('vz_sl_buf', '500'), 10);
+        if (isNaN(bufPts)) bufPts = 500;
         var rng2 = Math.abs(high - low);
         var f38 = isBull ? (high - rng2 * 0.382) : (low + rng2 * 0.382);
         var f61 = isBull ? (high - rng2 * 0.618) : (low + rng2 * 0.618);
 
         var cleanCard = el('div', 'padding:12px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:4px');
-        var cTop = el('div', 'display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid ' + borderCol + ';font-size:9px;font-weight:900');
-        cTop.appendChild(el('span', 'opacity:0.65', 'SNR, PIVOT & OB (' + (isBull ? 'BULL' : 'BEAR') + ')'));
-        var bBuf = el('button', 'border:1px solid rgba(59,130,246,0.35);border-radius:7px;padding:3px 7px;font-size:9px;font-weight:900;cursor:pointer;background:rgba(59,130,246,0.14);color:#3B82F6', 'Buffer SL: +' + bufPts + ' ✎');
-        bBuf.onclick = function() {
-                  var nxt = bufPts === 0 ? 50 : (bufPts === 50 ? 80 : (bufPts === 80 ? 100 : (bufPts === 100 ? 150 : (bufPts === 150 ? 200 : 0))));
-
-          setVal('vz_sl_buf', String(nxt)); renderApp();
-        };
-        cTop.appendChild(bBuf);
+        var cTop = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:4px;padding-bottom:6px;border-bottom:1px solid ' + borderCol + ';font-size:9px;font-weight:900');
+        cTop.appendChild(el('span', 'opacity:0.65', 'LEVELS (' + (isBull ? 'BULL' : 'BEAR') + ')'));
+        var bufWrap = el('div', 'display:flex;align-items:center;gap:3px');
+        bufWrap.appendChild(el('span', 'font-size:8.5px;opacity:0.7', 'Buf:'));
+        var inpBuf = el('input', 'width:48px;padding:2px 4px;border-radius:6px;border:1px solid rgba(59,130,246,0.4);background:rgba(59,130,246,0.12);color:#3B82F6;font-size:9.5px;font-weight:900;text-align:center');
+        inpBuf.type = 'number'; inpBuf.value = String(bufPts);
+        inpBuf.onchange = function() { var v = parseInt(inpBuf.value, 10); if (!isNaN(v) && v >= 0) { setVal('vz_sl_buf', String(v)); renderApp(); } };
+        bufWrap.appendChild(inpBuf);
+        var bP500 = el('button', 'border:none;border-radius:5px;padding:2px 5px;font-size:8px;font-weight:900;cursor:pointer;background:rgba(125,125,125,0.16);color:inherit', '500');
+        bP500.onclick = function() { setVal('vz_sl_buf', '500'); renderApp(); };
+        var bP1000 = el('button', 'border:none;border-radius:5px;padding:2px 5px;font-size:8px;font-weight:900;cursor:pointer;background:rgba(125,125,125,0.16);color:inherit', '1k');
+        bP1000.onclick = function() { setVal('vz_sl_buf', '1000'); renderApp(); };
+        var bP2000 = el('button', 'border:none;border-radius:5px;padding:2px 5px;font-size:8px;font-weight:900;cursor:pointer;background:rgba(125,125,125,0.16);color:inherit', '2k');
+        bP2000.onclick = function() { setVal('vz_sl_buf', '2000'); renderApp(); };
+        bufWrap.appendChild(bP500); bufWrap.appendChild(bP1000); bufWrap.appendChild(bP2000);
+        cTop.appendChild(bufWrap);
+       
         cleanCard.appendChild(cTop);
 
         var cleanRows = new Array(
