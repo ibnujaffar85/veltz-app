@@ -746,6 +746,48 @@
       var btnReady = el('button', 'padding:10px 14px;border-radius:12px;border:none;font-size:11px;font-weight:900;background:' + (ready ? '#10B981' : 'rgba(148,163,184,0.2)') + ';color:' + (ready ? '#fff' : fgMain), ready ? L.ready : L.lock);
       lotCard.appendChild(lLeft); lotCard.appendChild(btnReady);
       wrap.appendChild(lotCard);
+              var dLimitPct = parseFloat(getStr('vz_dlimit_pct', '6')) || 6;
+        var balNow = getNum(KEYS.BAL, 500);
+        var riskPctNow = getNum(KEYS.RISK, 2);
+        var maxDailyLoss = (balNow * dLimitPct) / 100;
+        var riskPerTrade = (balNow * riskPctNow) / 100;
+        var todayKey = new Date().toISOString().slice(0, 10);
+        var tAll = loadTrades(), todayNet = 0, todayCnt = 0;
+        for (var ti = 0; ti < tAll.length; ti++) {
+          if (tAll[ti] && tAll[ti].date === todayKey) {
+            todayNet += parseFloat(tAll[ti].pnl) || 0;
+            if (String(tAll[ti].pair || '').indexOf('SWAP') === -1) todayCnt++;
+          }
+        }
+        var lossUsed = todayNet < 0 ? Math.abs(todayNet) : 0;
+        var remLoss = Math.max(0, maxDailyLoss - lossUsed);
+        var bulletsLeft = riskPerTrade > 0 ? Math.floor(remLoss / riskPerTrade) : 0;
+        var usedPct = maxDailyLoss > 0 ? Math.min(100, Math.round((lossUsed / maxDailyLoss) * 100)) : 0;
+        var isLocked = lossUsed >= maxDailyLoss && maxDailyLoss > 0;
+
+        var shieldCard = el('div', 'padding:13px 14px;border-radius:16px;background:' + (isLocked ? 'rgba(239,68,68,0.14)' : bgCard) + ';border:1px solid ' + (isLocked ? 'rgba(239,68,68,0.45)' : borderCol) + ';display:flex;flex-direction:column;gap:8px');
+        var shTop = el('div', 'display:flex;justify-content:space-between;align-items:center');
+        shTop.appendChild(el('span', 'font-size:9.5px;font-weight:900;letter-spacing:0.4px;color:' + (isLocked ? '#EF4444' : 'inherit'), isLocked ? '⛔ DAILY LOSS LIMIT TERCAPAI' : '🛡️ DAILY RISK SHIELD (HARI INI)'));
+        var bLim = el('button', 'border:1px solid ' + borderCol + ';border-radius:8px;padding:3px 8px;font-size:9.5px;font-weight:900;cursor:pointer;background:rgba(125,125,125,0.08);color:inherit', 'Batas: ' + dLimitPct + '% (-$' + maxDailyLoss.toFixed(0) + ') ✎');
+        bLim.onclick = function() {
+          var nextL = dLimitPct === 4 ? 6 : (dLimitPct === 6 ? 8 : (dLimitPct === 8 ? 10 : 4));
+          setVal('vz_dlimit_pct', String(nextL));
+          renderApp();
+        };
+        shTop.appendChild(bLim);
+        shieldCard.appendChild(shTop);
+
+        var shMid = el('div', 'display:flex;justify-content:space-between;align-items:baseline');
+        shMid.appendChild(el('div', 'font-size:15px;font-weight:900;color:' + (todayNet > 0 ? '#10B981' : (todayNet < 0 ? '#EF4444' : 'inherit')), 'P/L Hari Ini: ' + (todayNet >= 0 ? '+$' : '-$') + Math.abs(todayNet).toFixed(2)));
+        shMid.appendChild(el('div', 'font-size:10px;font-weight:800;opacity:0.75', isLocked ? 'STOP TRADING BESOK LAGI' : ('Sisa Peluru: ' + bulletsLeft + 'x SL (' + todayCnt + ' trx)')));
+        shieldCard.appendChild(shMid);
+
+        var barBg = el('div', 'width:100%;height:6px;border-radius:99px;background:rgba(125,125,125,0.16);overflow:hidden');
+        var barFill = el('div', 'height:100%;border-radius:99px;width:' + usedPct + '%;background:' + (usedPct >= 80 ? '#EF4444' : (usedPct >= 50 ? '#F59E0B' : '#10B981')));
+        barBg.appendChild(barFill);
+        shieldCard.appendChild(barBg);
+        wrap.appendChild(shieldCard);
+
     }
 
     else if (tab === 'levels') {
@@ -1031,30 +1073,38 @@
     }
     if (tab === 'levels') {
       while (wrap.children.length > 3) wrap.removeChild(wrap.lastChild);
-      var syncBar = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:0 2px');
-      var hintMap = { id: 'Ubah angka di atas atau tarik harga live:', en: 'Edit prices above or sync live:', ja: '数値を入力するかライブ同期:', zh: '手动输入或实时同步价格:', ru: 'Измените цены или синхр.:', es: 'Edita precios o sincroniza:' };
-      syncBar.appendChild(el('span', 'font-size:10px;opacity:0.65;font-weight:700', hintMap[langCode] || hintMap.en));
-      var bLive = el('button', 'border:none;border-radius:8px;padding:6px 12px;font-size:10px;font-weight:900;cursor:pointer;background:rgba(16,185,129,0.16);color:#10B981;border:1px solid rgba(16,185,129,0.35)', '📡 Sync Live');
-      bLive.onclick = function() {
-        var pNow = String(getStr(KEYS.PAIR, 'XAUUSD')).toUpperCase();
-        var dec = pNow.indexOf('JPY') !== -1 ? 3 : (pNow.indexOf('XAU') !== -1 ? 2 : (pNow.indexOf('BTC') !== -1 ? 2 : 5));
-        var u = pNow.indexOf('BTC') !== -1 ? 'https://binance.com' + '/api/v3/ticker/24hr?symbol=BTCUSDT' :
-                (pNow.indexOf('XAU') !== -1 ? 'https://gold-api.com' + '/price/XAU' : 'https://er-api.com' + '/v6/latest/USD');
-        vzToast('Syncing ' + pNow + '...', false);
-        fetch(u).then(function(r) { return r.json(); }).then(function(d) {
-          var lp = pNow.indexOf('BTC') !== -1 ? parseFloat(d.lastPrice) : (pNow.indexOf('XAU') !== -1 ? parseFloat(d.price) : (pNow === 'USDJPY' ? d.rates.JPY : (pNow === 'EURUSD' ? 1 / d.rates.EUR : d.rates.JPY / d.rates.GBP)));
-          if (lp > 0) {
-            setVal(KEYS.LVL_E, lp.toFixed(dec));
-            var h0 = parseFloat(getStr(KEYS.LVL_H, '0')) || 0, l0 = parseFloat(getStr(KEYS.LVL_L, '0')) || 0;
-            if (lp > h0) setVal(KEYS.LVL_H, lp.toFixed(dec));
-            if (l0 === 0 || lp < l0) setVal(KEYS.LVL_L, lp.toFixed(dec));
-            renderApp();
-            vzToast(pNow + ' Live: ' + lp.toFixed(dec), false);
-          }
-        }).catch(function() { vzToast('Offline mode', true); });
-      };
-      syncBar.appendChild(bLive);
-      wrap.appendChild(syncBar);
+                      var pair = String(getStr(KEYS.PAIR, 'XAUUSD'));
+        var entry = getNum(KEYS.ENTRY, 3590), high = getNum(KEYS.HIGH, 3640), low = getNum(KEYS.LOW, 3568.5), close = getNum(KEYS.CLOSE, 3595);
+        var dec2 = pair.indexOf('JPY') !== -1 ? 3 : (pair.indexOf('BTC') !== -1 || pair.indexOf('XAU') !== -1 ? 2 : 5);
+        var ptM = pair.indexOf('JPY') !== -1 ? 100 : (pair.indexOf('BTC') !== -1 ? 1 : (pair.indexOf('XAU') !== -1 ? 10 : 10000));
+        var pp2 = (high + low + close) / 3, eq2 = (high + low) / 2;
+
+        var topInfo = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:2px 2px');
+        topInfo.appendChild(el('span', 'font-size:10px;font-weight:700;opacity:0.75', 'Isi H/L/C D1 dari MT5:'));
+        var bRstP = el('button', 'border:1px solid rgba(59,130,246,0.35);border-radius:9px;padding:5px 10px;font-size:10px;font-weight:900;cursor:pointer;background:rgba(59,130,246,0.14);color:#3B82F6', '↺ Reset ' + pair);
+        bRstP.onclick = function() {
+               var pM = { XAUUSD: [2650, 2668.5, 2634.2, 2654.8], EURUSD: [1.085, 1.0912, 1.0795, 1.0864], USDJPY: [154.5, 155.42, 153.68, 154.75], GBPJPY: [195.8, 197.15, 194.6, 196.1] };
+          pM.BTCUSD = new Array(95000, 96850, 93400, 95420);
+             
+
+          var s = pM[pair] || pM.XAUUSD;
+          setVal(KEYS.ENTRY, s[0].toFixed(dec2)); setVal(KEYS.HIGH, s[1].toFixed(dec2)); setVal(KEYS.LOW, s[2].toFixed(dec2)); setVal(KEYS.CLOSE, s[3].toFixed(dec2));
+          renderApp(); vzToast('Patokan ' + pair + ' dimuat', false);
+        };
+        topInfo.appendChild(bRstP); wrap.appendChild(topInfo);
+
+        var isBull = entry >= pp2, isPrem = entry >= eq2;
+        var biasCard = el('div', 'padding:11px 13px;border-radius:15px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
+        var bL = el('div');
+        bL.appendChild(el('div', 'font-size:9px;font-weight:900;opacity:0.6', 'BIAS ZONA SAAT INI'));
+        bL.appendChild(el('div', 'font-size:12px;font-weight:900;margin-top:2px;color:' + (isBull ? '#10B981' : '#EF4444'), isBull ? '▲ BULLISH (Di Atas PP)' : '▼ BEARISH (Di Bawah PP)'));
+        bL.appendChild(el('div', 'font-size:10px;font-weight:800;margin-top:2px;color:' + (isPrem ? '#F59E0B' : '#38BDF8'), isPrem ? 'Zona Premium (Area Supply)' : 'Zona Discount (Area Demand)'));
+        var bR = el('div', 'text-align:right');
+        bR.appendChild(el('div', 'font-size:9px;font-weight:900;opacity:0.6', 'RANGE D1'));
+        bR.appendChild(el('div', 'font-size:14px;font-weight:900;margin-top:2px', Math.round(Math.abs(high - low) * ptM) + ' pts'));
+        bR.appendChild(el('div', 'font-size:9.5px;font-weight:800;opacity:0.7;margin-top:2px', '50%: ' + eq2.toFixed(dec2)));
+        biasCard.appendChild(bL); biasCard.appendChild(bR); wrap.appendChild(biasCard);
+
 
       var cleanCard = el('div', 'padding:12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:2px');
       var cTop = el('div', 'display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;margin-bottom:6px');
@@ -1534,36 +1584,77 @@
         wrap.appendChild(instCard);
       }
 
-      var wins = 0, losses = 0, grossW = 0, grossL = 0, net = 0, peak = 0, maxDD = 0, tilt = 0;
-      var pts = new Array(); pts.push(0);
-      var dayMap = {};
+              var wins = 0, losses = 0, grossW = 0, grossL = 0, net = 0, peak = 0, maxDD = 0, tilt = 0, swapTotal = 0, tradeOnlyCount = 0;
+        var pts = new Array(); pts.push(0);
+        var dayMap = {};
 
-      for (var idx = list.length - 1; idx >= 0; idx--) {
-        var item = list.slice(idx, idx + 1).pop();
-        var v = parseFloat(item.pnl) || 0;
-        net += v; pts.push(net);
-        if (net > peak) peak = net;
-        if ((peak - net) > maxDD) maxDD = peak - net;
-        if (item.type === 'WIN') { wins++; grossW += v; }
-        else if (item.type === 'LOSS') { losses++; grossL += Math.abs(v); }
-        if (item.tilt) tilt++;
-        dayMap[item.date] = (dayMap[item.date] || 0) + v;
-      }
+        for (var idx = list.length - 1; idx >= 0; idx--) {
+          var item = list.slice(idx, idx + 1).pop();
+          var v = parseFloat(item.pnl) || 0;
+          var isSwapItem = String(item.pair || '').indexOf('SWAP') !== -1 || String(item.note || '').indexOf('Broker Fee') !== -1;
+          net += v;
+          if (isSwapItem) {
+            swapTotal += v;
+          } else {
+            tradeOnlyCount++;
+            pts.push(net);
+            if (net > peak) peak = net;
+            if ((peak - net) > maxDD) maxDD = peak - net;
+            if (item.type === 'WIN') { wins++; grossW += Math.abs(v); }
+            else if (item.type === 'LOSS') { losses++; grossL += Math.abs(v); }
+            if (item.tilt) tilt++;
+          }
+          dayMap[item.date] = (dayMap[item.date] || 0) + v;
+        }
 
-      var wr = (wins + losses) > 0 ? Math.round((wins / (wins + losses)) * 100) : 0;
-      var pf = grossL > 0 ? (grossW / grossL) : (grossW > 0 ? 3 : 0);
-      var score = list.length > 0 ? Math.round(Math.min(40, (wr / 100) * 40) + Math.min(35, (Math.min(pf, 3) / 3) * 35) + Math.max(0, 25 - (tilt * 8))) : 0;
+        var wr = (wins + losses) > 0 ? Math.round((wins / (wins + losses)) * 100) : 0;
+        var pf = grossL > 0 ? (grossW / grossL) : (grossW > 0 ? 9.99 : 0);
 
-      if (jSub === 'ringkasan') {
-        var scCard = el('div', 'padding:14px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
-        var scL = el('div');
-        scL.appendChild(el('div', 'font-size:10px;font-weight:800;opacity:0.7', '🧭 GUARD CONSISTENCY SCORE'));
-        scL.appendChild(el('div', 'font-size:24px;font-weight:900;color:#10B981', score + ' / 100'));
-        var scR = el('div', 'text-align:right;font-size:11px');
-        scR.appendChild(el('div', 'font-size:9px;font-weight:800;opacity:0.7', '🛡️ RECOVERY SHIELD'));
-        scR.appendChild(el('div', 'font-weight:900;color:' + ((peak - net) > 0 ? '#EF4444' : '#10B981'), (peak - net) > 0 ? 'DD: -$' + (peak - net).toFixed(2) : 'ALL-TIME HIGH ✨'));
-        scCard.appendChild(scL); scCard.appendChild(scR);
-        wrap.appendChild(scCard);
+        var score = tradeOnlyCount > 0 ? Math.max(10, Math.min(99, Math.round((wr * 0.65) + (Math.min(parseFloat(pf), 3) * 12) - (tilt * 5)))) : 0;
+
+        if (jSub === 'ringkasan') {
+          var initBal = parseFloat(getStr(KEYS.BAL, '500')) || 500;
+          var curEqBal = initBal + net;
+          var balCard = el('div', 'padding:12px 14px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
+          var bLeft = el('div', 'cursor:pointer');
+          bLeft.appendChild(el('div', 'font-size:9px;font-weight:900;opacity:0.6;letter-spacing:0.5px', 'SALDO AWAL (KETUK UBAH) ✎'));
+          bLeft.appendChild(el('div', 'font-size:15px;font-weight:900;margin-top:2px', '$' + initBal.toFixed(2)));
+          bLeft.onclick = function() {
+            var ovB = el('div', 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.68);display:flex;align-items:center;justify-content:center;padding:16px');
+            var bxB = el('div', 'width:100%;max-width:300px;background:' + bgCard + ';border:1px solid ' + borderCol + ';border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px');
+            bxB.appendChild(el('div', 'font-size:13px;font-weight:900', 'Atur Saldo Awal / Deposit ($)'));
+            var inB = el('input', 'width:100%;padding:10px;border-radius:10px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.08);color:inherit;font-size:14px;font-weight:900;box-sizing:border-box');
+            inB.type = 'number'; inB.step = '0.01'; inB.value = initBal.toFixed(2);
+            bxB.appendChild(inB);
+            var rB = el('div', 'display:flex;justify-content:flex-end;gap:8px');
+            var cB = el('button', 'border:none;border-radius:9px;padding:8px 12px;font-size:11px;font-weight:900;background:rgba(125,125,125,0.14);color:inherit', 'BATAL');
+            var sB = el('button', 'border:none;border-radius:9px;padding:8px 14px;font-size:11px;font-weight:900;background:#10B981;color:#fff', 'SIMPAN');
+            cB.onclick = function() { document.body.removeChild(ovB); };
+            sB.onclick = function() {
+              var nv = parseFloat(inB.value);
+              if (!isNaN(nv) && nv >= 0) { setVal(KEYS.BAL, nv.toFixed(2)); document.body.removeChild(ovB); renderApp(); }
+            };
+            rB.appendChild(cB); rB.appendChild(sB); bxB.appendChild(rB); ovB.appendChild(bxB); document.body.appendChild(ovB);
+            inB.focus();
+          };
+          var bRight = el('div', 'text-align:right');
+          bRight.appendChild(el('div', 'font-size:9px;font-weight:900;opacity:0.6;letter-spacing:0.5px', 'SALDO AKHIR (NET)'));
+          bRight.appendChild(el('div', 'font-size:16px;font-weight:900;margin-top:2px;color:' + (curEqBal >= initBal ? '#10B981' : '#EF4444'), '$' + curEqBal.toFixed(2)));
+          if (swapTotal !== 0) {
+            bRight.appendChild(el('div', 'font-size:9.5px;font-weight:800;color:#F59E0B;margin-top:2px', 'Biaya Swap/Komisi: ' + (swapTotal >= 0 ? '+$' : '-$') + Math.abs(swapTotal).toFixed(2)));
+          }
+          balCard.appendChild(bLeft); balCard.appendChild(bRight);
+          wrap.appendChild(balCard);
+
+          var scCard = el('div', 'padding:14px;border-radius:18px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
+          var scL = el('div');
+          scL.appendChild(el('div', 'font-size:10px;font-weight:900;opacity:0.65;letter-spacing:0.4px', L.discSc || 'SKOR KONSISTENSI DISIPLIN'));
+          scL.appendChild(el('div', 'font-size:24px;font-weight:900;margin-top:2px;color:' + (score >= 70 ? '#10B981' : (score >= 45 ? '#F59E0B' : '#EF4444')), score + ' / 100'));
+          var scR = el('div', 'text-align:right');
+          scR.appendChild(el('div', 'font-size:9.5px;font-weight:900;opacity:0.65', L.recSh || 'PERISAI PEMULIHAN'));
+          scR.appendChild(el('div', 'font-size:13px;font-weight:900;margin-top:2px;color:' + (maxDD > 0 ? '#EF4444' : '#10B981'), 'DD: -$' + maxDD.toFixed(2)));
+          scCard.appendChild(scL); scCard.appendChild(scR);
+          wrap.appendChild(scCard);
 
         var mGrid = el('div', 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px');
         var mets = new Array(
@@ -2113,58 +2204,519 @@
       }
     }
 
-    if (tab === 'news') {
-      fetchLiveGeoNews();
-      var nFilter = getStr('vz_news_flt', 'ALL');
-      var fBar = el('div', 'display:flex;gap:5px;flex-wrap:wrap;align-items:center');
-      var fOpts = new Array(
-        { k: 'ALL', lb: 'ALL' },
-        { k: 'GEO', lb: '🌐 GLOBAL / ISSUE' },
-        { k: 'USD', lb: '🇺🇸 USD' },
-        { k: 'EUR', lb: '🇪🇺 EUR' },
-        { k: 'GBP', lb: '🇬🇧 GBP' },
-        { k: 'JPY', lb: '🇯🇵 JPY' },
-        { k: 'CRYPTO', lb: '🪙 GOLD & BTC' }
-      );
-      for (var fo = 0; fo < fOpts.length; fo++) {
-        (function(opt) {
-          var actF = nFilter === opt.k;
-          var fb = el('button', 'border:none;border-radius:8px;padding:5px 8px;font-size:10px;font-weight:800;cursor:pointer;background:' + (actF ? '#2563EB' : bgCard) + ';color:' + (actF ? '#FFFFFF' : fgMain) + ';border:1px solid ' + borderCol, opt.lb);
-          fb.onclick = function() { setVal('vz_news_flt', opt.k); renderApp(); };
-          fBar.appendChild(fb);
-        })(fOpts.slice(fo, fo + 1).pop());
-      }
-      var bRefN = el('button', 'border:none;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer;background:rgba(16,185,129,0.16);color:#10B981', '🔄 Live');
-      bRefN.onclick = function() { setVal('vz_news_ts', '0'); fetchLiveGeoNews(); vzToast('Refreshing live market news...', false); };
-      fBar.appendChild(bRefN);
-      wrap.appendChild(fBar);
+          if (tab === 'news') {
+        var cBal = parseFloat(getStr('vz_comp_bal', '100')) || 100;
+        var cRiskP = parseFloat(getStr('vz_comp_risk', '35')) || 35;
+        var cTpP = parseFloat(getStr('vz_comp_tpp', '70')) || 70;
+        var cSl = Math.max(1, parseFloat(getStr('vz_comp_sl', '80')) || 80);
+        var cSplits = parseInt(getStr('vz_comp_splits', '2'), 10) || 2;
+        var cDurVal = Math.max(1, parseInt(getStr('vz_comp_dur_v', '30'), 10) || 30);
+        var cDurUnit = getStr('vz_comp_dur_u', 'D');
+        var gPair = String(getStr(KEYS.PAIR, 'XAUUSD'));
+        var pipVal = gPair.indexOf('JPY') !== -1 ? 0.65 : (gPair.indexOf('BTC') !== -1 ? 0.1 : 10.0);
 
-      var newsList = getMonthlyNewsItems(L);
-      for (var nw = 0; nw < newsList.length; nw++) {
-        var nItem = newsList.slice(nw, nw + 1).pop();
-        if (nFilter !== 'ALL' && nItem.pair !== nFilter && nItem.pair !== 'ALL') continue;
-        var isHigh = /NFP|CPI|PPI|FOMC/i.test(nItem.title);
-        var isMed = !isHigh && (nItem.pair === 'GBP' || nItem.pair === 'EUR' || nItem.pair === 'JPY');
-        var impCol = isHigh ? '#EF4444' : (isMed ? '#F59E0B' : borderCol);
-        var nCard = el('div', 'padding:12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ((isHigh || isMed) ? ';border-left:4px solid ' + impCol : ''));
-        var nTop = el('div', 'display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px');
-        nTop.appendChild(el('span', 'font-size:11px;font-weight:900;line-height:1.35', nItem.title));
-        if (isHigh || isMed) {
-          var impBg = isHigh ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.16)';
-          var impTxt = isHigh ? '🚨 HIGH' : '🟠 MED';
-          nTop.appendChild(el('span', 'font-size:9px;font-weight:900;color:' + impCol + ';background:' + impBg + ';padding:2px 6px;border-radius:6px;white-space:nowrap', impTxt));
+        var topPlan = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:2px 2px');
+        topPlan.appendChild(el('span', 'font-size:10px;font-weight:900;opacity:0.75', 'TABEL COMPOUNDING (' + gPair + ')'));
+        var bFf = el('a', 'text-decoration:none;border:1px solid rgba(59,130,246,0.35);border-radius:8px;padding:4px 9px;font-size:9.5px;font-weight:900;background:rgba(59,130,246,0.14);color:#3B82F6', '🌐 Kalender FF ↗');
+        bFf.href = 'https://forexfactory.com';
+        bFf.target = '_blank';
+        topPlan.appendChild(bFf);
+        wrap.appendChild(topPlan);
+
+        var ctrlCard = el('div', 'padding:12px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:9px');
+        var grid4 = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px');
+
+        function makePlanBox(lblTxt, valNum, stepStr, onSaveFn) {
+          var box = el('div', 'padding:8px 10px;border-radius:11px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.06);display:flex;flex-direction:column;gap:3px');
+          box.appendChild(el('span', 'font-size:9px;font-weight:900;opacity:0.65', lblTxt));
+          var inp = el('input', 'width:100%;border:none;background:transparent;color:inherit;font-size:14px;font-weight:900;outline:none');
+          inp.type = 'number'; inp.step = stepStr; inp.value = String(valNum);
+          inp.onchange = function() { var v = parseFloat(inp.value); if (!isNaN(v) && v > 0) { onSaveFn(v); renderApp(); } };
+          box.appendChild(inp);
+          return box;
         }
-        nCard.appendChild(nTop);
-        nCard.appendChild(el('div', 'font-size:10px;opacity:0.75;line-height:1.4', nItem.desc));
-        wrap.appendChild(nCard);
 
+        grid4.appendChild(makePlanBox('MODAL AWAL', cBal, '1', function(v) { setVal('vz_comp_bal', String(v)); }));
+        grid4.appendChild(makePlanBox('RISK HARIAN (%)', cRiskP, '0.5', function(v) { setVal('vz_comp_risk', String(v)); }));
+        grid4.appendChild(makePlanBox('TARGET TP (%)', cTpP, '0.5', function(v) { setVal('vz_comp_tpp', String(v)); }));
+        grid4.appendChild(makePlanBox('SL (PIPS)', cSl, '1', function(v) { setVal('vz_comp_sl', String(v)); }));
+        ctrlCard.appendChild(grid4);
 
+        var spRow = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:6px');
+        spRow.appendChild(el('span', 'font-size:10px;font-weight:900;opacity:0.7', 'PECAH POSISI:'));
+        var spBtns = el('div', 'display:flex;gap:5px');
+        var spOpts = new Array(1, 2, 3);
+        for (var si = 0; si < spOpts.length; si++) {
+          (function(sv) {
+            var actS = cSplits === sv;
+            var bs = el('button', 'border:none;border-radius:8px;padding:5px 10px;font-size:10px;font-weight:900;cursor:pointer;background:' + (actS ? '#10B981' : 'rgba(125,125,125,0.14)') + ';color:' + (actS ? '#fff' : 'inherit'), sv + 'x Entry');
+            bs.onclick = function() { setVal('vz_comp_splits', String(sv)); renderApp(); };
+            spBtns.appendChild(bs);
+          })(spOpts.slice(si, si + 1).pop());
+        }
+        spRow.appendChild(spBtns);
+        ctrlCard.appendChild(spRow);
 
+        var dRow = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:6px');
+        dRow.appendChild(el('span', 'font-size:10px;font-weight:900;opacity:0.7', 'DURASI:'));
+        var dRight = el('div', 'display:flex;align-items:center;gap:4px');
+        var inpDur = el('input', 'width:46px;padding:4px 6px;border-radius:7px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.08);color:inherit;font-size:11px;font-weight:900;text-align:center');
+        inpDur.type = 'number'; inpDur.min = '1'; inpDur.max = '365'; inpDur.value = String(cDurVal);
+        inpDur.onchange = function() { var v = parseInt(inpDur.value, 10); if (!isNaN(v) && v >= 1) { setVal('vz_comp_dur_v', String(Math.min(365, v))); renderApp(); } };
+        dRight.appendChild(inpDur);
+
+        var unitOpts = new Array({ u: 'D', lb: 'HARI' }, { u: 'M', lb: 'BULAN' }, { u: 'Y', lb: 'TAHUN' });
+        for (var ui = 0; ui < unitOpts.length; ui++) {
+          (function(uObj) {
+            var actU = cDurUnit === uObj.u;
+            var bu = el('button', 'border:none;border-radius:7px;padding:5px 7px;font-size:9px;font-weight:900;cursor:pointer;background:' + (actU ? '#2563EB' : 'rgba(125,125,125,0.14)') + ';color:' + (actU ? '#fff' : 'inherit'), uObj.lb);
+            bu.onclick = function() {
+              var defV = uObj.u === 'D' ? 30 : (uObj.u === 'M' ? 6 : 1);
+              setVal('vz_comp_dur_u', uObj.u);
+              setVal('vz_comp_dur_v', String(defV));
+              renderApp();
+            };
+            dRight.appendChild(bu);
+          })(unitOpts.slice(ui, ui + 1).pop());
+        }
+        dRow.appendChild(dRight);
+        ctrlCard.appendChild(dRow);
+        wrap.appendChild(ctrlCard);
+
+        var totalDays = cDurUnit === 'D' ? cDurVal : (cDurUnit === 'M' ? cDurVal * 20 : cDurVal * 240);
+        var groupByMonth = totalDays > 45;
+        var simBal = cBal, prevStepBal = cBal;
+        var simRows = new Array();
+        for (var day = 1; day <= totalDays; day++) {
+          var riskAmt = (simBal * cRiskP) / 100;
+          var tpAmt = (simBal * cTpP) / 100;
+          var totLot = Math.max(0.01 * cSplits, riskAmt / (cSl * pipVal));
+          var lotPerEntry = Math.max(0.01, Math.floor((totLot / cSplits) * 100) / 100);
+          var actualTotLot = lotPerEntry * cSplits;
+          var tpPipsReq = Math.round(tpAmt / (actualTotLot * pipVal));
+          var startStep = simBal;
+          simBal += tpAmt;
+          if (!groupByMonth || day % 20 === 0 || day === totalDays) {
+            var stepIdx = groupByMonth ? Math.ceil(day / 20) : day;
+            var stepPrefix = groupByMonth ? 'B-' : 'H-';
+            var dispModal = groupByMonth ? prevStepBal : startStep;
+            var dispRisk = groupByMonth ? ((prevStepBal * cRiskP) / 100) : riskAmt;
+            var dispTp = groupByMonth ? (simBal - prevStepBal) : tpAmt;
+            simRows.push({
+              lbl: stepPrefix + stepIdx,
+              modal: dispModal,
+              risk: dispRisk,
+              tp: dispTp,
+              lot: lotPerEntry.toFixed(2),
+              tpPips: tpPipsReq
+            });
+            prevStepBal = simBal;
+          }
+        }
+        var totalGain = simBal - cBal;
+
+        var sumCard = el('div', 'padding:13px 14px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
+        var sLeft = el('div');
+        sLeft.appendChild(el('div', 'font-size:9px;font-weight:900;opacity:0.6', 'MODAL AWAL • ' + cSplits + 'x ENTRY (SL ' + cSl + ')'));
+        sLeft.appendChild(el('div', 'font-size:15px;font-weight:900;margin-top:2px', cBal.toLocaleString('en-US', { maximumFractionDigits: 2 })));
+        sLeft.appendChild(el('div', 'font-size:9.5px;font-weight:800;opacity:0.7;margin-top:2px', 'Risk ' + cRiskP + '% • Target +' + cTpP + '%/H'));
+        var sRight = el('div', 'text-align:right');
+        sRight.appendChild(el('div', 'font-size:9px;font-weight:900;opacity:0.6', 'SALDO AKHIR (' + totalDays + ' HARI)'));
+        sRight.appendChild(el('div', 'font-size:16px;font-weight:900;margin-top:2px;color:#10B981', simBal.toLocaleString('en-US', { maximumFractionDigits: 0 })));
+        sRight.appendChild(el('div', 'font-size:9.5px;font-weight:800;color:#10B981;margin-top:2px', '+' + totalGain.toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' Net'));
+        sumCard.appendChild(sLeft); sumCard.appendChild(sRight);
+        wrap.appendChild(sumCard);
+
+        var tblCard = el('div', 'padding:10px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';overflow-x:auto');
+        var tblInner = el('div', 'min-width:340px;display:flex;flex-direction:column;gap:4px');
+        var tHdr = el('div', 'display:grid;grid-template-columns:36px 1fr 64px 68px 54px 52px;padding-bottom:6px;border-bottom:1px solid ' + borderCol + ';font-size:8.5px;font-weight:900;opacity:0.65');
+        tHdr.appendChild(el('span', '', groupByMonth ? 'BLN' : 'HARI'));
+        tHdr.appendChild(el('span', '', 'MODAL'));
+        tHdr.appendChild(el('span', '', 'RISK ' + cRiskP + '%'));
+        tHdr.appendChild(el('span', '', 'TP ' + cTpP + '%'));
+        tHdr.appendChild(el('span', 'text-align:right', 'LOT/' + cSplits + 'x'));
+        tHdr.appendChild(el('span', 'text-align:right', 'TP PIP'));
+        tblInner.appendChild(tHdr);
+
+        for (var sr = 0; sr < simRows.length; sr++) {
+          var rObj = simRows[sr];
+          var rLine = el('div', 'display:grid;grid-template-columns:36px 1fr 64px 68px 54px 52px;align-items:center;padding:5px 0;border-bottom:1px dashed ' + borderCol + ';font-size:10.5px');
+          rLine.appendChild(el('span', 'font-weight:900;opacity:0.75', rObj.lbl));
+          rLine.appendChild(el('span', 'font-weight:900', rObj.modal.toLocaleString('en-US', { maximumFractionDigits: 0 })));
+          rLine.appendChild(el('span', 'font-weight:800;color:#EF4444', rObj.risk.toLocaleString('en-US', { maximumFractionDigits: 0 })));
+          rLine.appendChild(el('span', 'font-weight:800;color:#10B981', '+' + rObj.tp.toLocaleString('en-US', { maximumFractionDigits: 0 })));
+          rLine.appendChild(el('span', 'font-weight:900;text-align:right;color:#38BDF8', rObj.lot));
+          rLine.appendChild(el('span', 'font-weight:900;text-align:right;color:#F59E0B', rObj.tpPips));
+          tblInner.appendChild(rLine);
+        }
+        tblCard.appendChild(tblInner);
+        wrap.appendChild(tblCard);
       }
-    }
+          if (tab === 'news') {
+        while (wrap.children.length > 1) wrap.removeChild(wrap.lastChild);
+        var cBal = parseFloat(getStr('vz_c_bal', '100')) || 100;
+        var cRate = parseFloat(getStr('vz_c_rate', '10')) || 10;
+        var cRisk = parseFloat(getStr('vz_c_risk', '5')) || 5;
+        var cRiskMode = getStr('vz_c_rmode', 'USD');
+        var cSl = Math.max(1, parseFloat(getStr('vz_c_sl', '80')) || 80);
+        var cSplits = parseInt(getStr('vz_c_splits', '2'), 10) || 2;
+        var cY = Math.max(0, parseInt(getStr('vz_c_y', '0'), 10) || 0);
+        var cM = Math.max(0, parseInt(getStr('vz_c_m', '1'), 10) || 0);
+        var cD = Math.max(0, parseInt(getStr('vz_c_d', '0'), 10) || 0);
+        var cWknd = getStr('vz_c_wknd', 'NO');
+        var cReinv = parseFloat(getStr('vz_c_reinv', '100')) || 100;
+        var cStart = getStr('vz_c_start', new Date().toISOString().slice(0, 10));
+        var gPair = String(getStr(KEYS.PAIR, 'XAUUSD'));
+        var pipVal = gPair.indexOf('JPY') !== -1 ? 0.65 : (gPair.indexOf('BTC') !== -1 ? 0.1 : 10.0);
+
+        var topPlan = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:2px 2px');
+        topPlan.appendChild(el('span', 'font-size:10px;font-weight:900;opacity:0.75', 'DAILY COMPOUND PLAN (' + gPair + ')'));
+        var bFf = el('a', 'text-decoration:none;border:1px solid rgba(59,130,246,0.35);border-radius:8px;padding:4px 9px;font-size:9.5px;font-weight:900;background:rgba(59,130,246,0.14);color:#3B82F6', '🌐 Kalender FF ↗');
+        bFf.href = 'https://forexfactory.com'; bFf.target = '_blank';
+        topPlan.appendChild(bFf);
+        wrap.appendChild(topPlan);
+
+        var ctrlCard = el('div', 'padding:12px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:9px');
+        function mkInpBox(lbl, val, step, fn) {
+          var b = el('div', 'padding:7px 9px;border-radius:10px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.06);display:flex;flex-direction:column;gap:2px');
+          b.appendChild(el('span', 'font-size:8.5px;font-weight:900;opacity:0.65', lbl));
+          var i = el('input', 'width:100%;border:none;background:transparent;color:inherit;font-size:13px;font-weight:900;outline:none');
+          i.type = 'number'; i.step = step; i.value = String(val);
+          i.onchange = function() { var v = parseFloat(i.value); if (!isNaN(v) && v >= 0) { fn(v); renderApp(); } };
+          b.appendChild(i); return b;
+        }
+
+        var gTop2 = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:7px');
+        gTop2.appendChild(mkInpBox('MODAL AWAL ($)', cBal, '1', function(v) { if (v > 0) setVal('vz_c_bal', String(v)); }));
+        gTop2.appendChild(mkInpBox('TARGET RATE (% / HARI)', cRate, '0.5', function(v) { if (v > 0) setVal('vz_c_rate', String(v)); }));
+        ctrlCard.appendChild(gTop2);
+
+        var gMid2 = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:7px');
+        var rBox = el('div', 'padding:7px 9px;border-radius:10px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.06);display:flex;flex-direction:column;gap:2px');
+        var rTop = el('div', 'display:flex;justify-content:space-between;align-items:center');
+        rTop.appendChild(el('span', 'font-size:8.5px;font-weight:900;opacity:0.65', 'RISK HARIAN'));
+        var bRm = el('button', 'border:none;border-radius:5px;padding:1px 5px;font-size:8px;font-weight:900;cursor:pointer;background:rgba(239,68,68,0.16);color:#EF4444', cRiskMode === 'USD' ? 'TETAP ($)' : 'PERSEN (%)');
+        bRm.onclick = function() { setVal('vz_c_rmode', cRiskMode === 'USD' ? 'PCT' : 'USD'); renderApp(); };
+        rTop.appendChild(bRm); rBox.appendChild(rTop);
+        var rInp = el('input', 'width:100%;border:none;background:transparent;color:inherit;font-size:13px;font-weight:900;outline:none');
+        rInp.type = 'number'; rInp.step = '0.5'; rInp.value = String(cRisk);
+        rInp.onchange = function() { var v = parseFloat(rInp.value); if (!isNaN(v) && v > 0) { setVal('vz_c_risk', String(v)); renderApp(); } };
+        rBox.appendChild(rInp); gMid2.appendChild(rBox);
+        gMid2.appendChild(mkInpBox('SL (PIPS)', cSl, '1', function(v) { if (v > 0) setVal('vz_c_sl', String(v)); }));
+        ctrlCard.appendChild(gMid2);
+
+        var gYmd = el('div', 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px');
+        gYmd.appendChild(mkInpBox('YEARS', cY, '1', function(v) { setVal('vz_c_y', String(Math.floor(v))); }));
+        gYmd.appendChild(mkInpBox('MONTHS', cM, '1', function(v) { setVal('vz_c_m', String(Math.floor(v))); }));
+        gYmd.appendChild(mkInpBox('DAYS', cD, '1', function(v) { setVal('vz_c_d', String(Math.floor(v))); }));
+        ctrlCard.appendChild(gYmd);
+
+        var optRow1 = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:6px');
+        optRow1.appendChild(el('span', 'font-size:9.5px;font-weight:900;opacity:0.7', 'OPEN POSISI:'));
+        var spWrap = el('div', 'display:flex;gap:4px');
+        var spArr = new Array(1, 2, 3);
+        for (var si = 0; si < spArr.length; si++) {
+          (function(sv) {
+            var act = cSplits === sv;
+            var b = el('button', 'border:none;border-radius:7px;padding:4px 9px;font-size:9.5px;font-weight:900;cursor:pointer;background:' + (act ? '#10B981' : 'rgba(125,125,125,0.14)') + ';color:' + (act ? '#fff' : 'inherit'), sv + 'x Pos');
+            b.onclick = function() { setVal('vz_c_splits', String(sv)); renderApp(); };
+            spWrap.appendChild(b);
+          })(spArr.slice(si, si + 1).pop());
+        }
+        optRow1.appendChild(spWrap); ctrlCard.appendChild(optRow1);
+
+        var optRow2 = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:6px');
+        var wkWrap = el('div', 'display:flex;align-items:center;gap:4px');
+        wkWrap.appendChild(el('span', 'font-size:9px;font-weight:900;opacity:0.7', 'WEEKEND:'));
+        var bWk = el('button', 'border:none;border-radius:7px;padding:4px 8px;font-size:9px;font-weight:900;cursor:pointer;background:' + (cWknd === 'YES' ? '#F59E0B' : 'rgba(125,125,125,0.14)') + ';color:' + (cWknd === 'YES' ? '#fff' : 'inherit'), cWknd === 'YES' ? 'Yes (30H/Bln)' : 'No (20H/Bln)');
+        bWk.onclick = function() { setVal('vz_c_wknd', cWknd === 'YES' ? 'NO' : 'YES'); renderApp(); };
+        wkWrap.appendChild(bWk);
+
+        var riWrap = el('div', 'display:flex;align-items:center;gap:4px');
+        riWrap.appendChild(el('span', 'font-size:9px;font-weight:900;opacity:0.7', 'REINVEST:'));
+        var bRi = el('button', 'border:none;border-radius:7px;padding:4px 8px;font-size:9px;font-weight:900;cursor:pointer;background:rgba(37,99,235,0.16);color:#3B82F6', cReinv + '%');
+        bRi.onclick = function() { var nxt = cReinv === 100 ? 75 : (cReinv === 75 ? 50 : 100); setVal('vz_c_reinv', String(nxt)); renderApp(); };
+        riWrap.appendChild(bRi);
+        optRow2.appendChild(wkWrap); optRow2.appendChild(riWrap); ctrlCard.appendChild(optRow2);
+
+        var dtRow = el('div', 'display:flex;justify-content:space-between;align-items:center');
+        dtRow.appendChild(el('span', 'font-size:9.5px;font-weight:900;opacity:0.7', 'START DATE:'));
+        var dtInp = el('input', 'padding:4px 8px;border-radius:8px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.08);color:inherit;font-size:11px;font-weight:800');
+        dtInp.type = 'date'; dtInp.value = cStart;
+        dtInp.onchange = function() { if (dtInp.value) { setVal('vz_c_start', dtInp.value); renderApp(); } };
+        dtRow.appendChild(dtInp); ctrlCard.appendChild(dtRow);
+        wrap.appendChild(ctrlCard);
+
+        var dPerM = cWknd === 'YES' ? 30 : 20, dPerY = cWknd === 'YES' ? 365 : 240;
+        var totalDays = Math.max(1, (cY * dPerY) + (cM * dPerM) + cD);
+        var groupMonthly = totalDays > 60;
+        var simBal = cBal, withdrawnTot = 0, prevStepBal = cBal;
+        var simRows = new Array();
+        var baseDate = new Date(cStart + 'T00:00:00');
+        if (isNaN(baseDate.getTime())) baseDate = new Date();
+
+        for (var day = 1; day <= totalDays; day++) {
+          var dayProfit = (simBal * cRate) / 100;
+          var reinvAmt = (dayProfit * cReinv) / 100;
+          var wdAmt = dayProfit - reinvAmt;
+          var riskUsd = cRiskMode === 'USD' ? cRisk : ((simBal * cRisk) / 100);
+          var totLot = Math.max(0.01 * cSplits, riskUsd / (cSl * pipVal));
+          var lotEach = Math.max(0.01, Math.floor((totLot / cSplits) * 100) / 100);
+          var tpPips = Math.round(dayProfit / (lotEach * cSplits * pipVal));
+          var startStep = simBal;
+          simBal += reinvAmt; withdrawnTot += wdAmt;
+
+          if (!groupMonthly || day % dPerM === 0 || day === totalDays) {
+            var curDt = new Date(baseDate.getTime() + (day * 86400000));
+            var dtLbl = groupMonthly ? ('Bln-' + Math.ceil(day / dPerM)) : (curDt.toISOString().slice(5, 10));
+            simRows.push({ lbl: dtLbl, modal: groupMonthly ? prevStepBal : startStep, risk: riskUsd, tp: groupMonthly ? (simBal - prevStepBal) : dayProfit, lot: lotEach.toFixed(2), tpPips: tpPips });
+            prevStepBal = simBal;
+          }
+        }
+        var netGain = (simBal - cBal) + withdrawnTot;
+
+        var sumCard = el('div', 'padding:12px 14px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
+        var sL = el('div');
+        sL.appendChild(el('div', 'font-size:9px;font-weight:900;opacity:0.6', 'MODAL • ' + cSplits + 'x POS (SL ' + cSl + ')'));
+        sL.appendChild(el('div', 'font-size:15px;font-weight:900;margin-top:2px', '$' + cBal.toLocaleString('en-US', { maximumFractionDigits: 2 })));
+        sL.appendChild(el('div', 'font-size:9px;font-weight:800;opacity:0.7;margin-top:2px', 'Risk: ' + (cRiskMode === 'USD' ? ('$' + cRisk + ' Tetap') : (cRisk + '%')) + ' • ' + totalDays + 'H'));
+        var sR = el('div', 'text-align:right');
+        sR.appendChild(el('div', 'font-size:9px;font-weight:900;opacity:0.6', 'SALDO AKHIR'));
+        sR.appendChild(el('div', 'font-size:16px;font-weight:900;margin-top:2px;color:#10B981', '$' + simBal.toLocaleString('en-US', { maximumFractionDigits: 0 })));
+        sR.appendChild(el('div', 'font-size:9px;font-weight:800;color:#10B981;margin-top:2px', '+$' + netGain.toLocaleString('en-US', { maximumFractionDigits: 0 }) + (withdrawnTot > 0 ? (' (WD $' + withdrawnTot.toFixed(0) + ')') : ' Net')));
+        sumCard.appendChild(sL); sumCard.appendChild(sR); wrap.appendChild(sumCard);
+
+        var tblCard = el('div', 'padding:10px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';overflow-x:auto');
+        var tblInner = el('div', 'min-width:340px;display:flex;flex-direction:column;gap:4px');
+        var tHdr = el('div', 'display:grid;grid-template-columns:44px 1fr 60px 66px 52px 48px;padding-bottom:6px;border-bottom:1px solid ' + borderCol + ';font-size:8.5px;font-weight:900;opacity:0.65');
+        tHdr.appendChild(el('span', '', groupMonthly ? 'BLN' : 'TGL')); tHdr.appendChild(el('span', '', 'MODAL')); tHdr.appendChild(el('span', '', 'RISK')); tHdr.appendChild(el('span', '', 'TP +' + cRate + '%')); tHdr.appendChild(el('span', 'text-align:right', 'LOT/' + cSplits + 'x')); tHdr.appendChild(el('span', 'text-align:right', 'TP PIP'));
+        tblInner.appendChild(tHdr);
+
+        for (var sr = 0; sr < simRows.length; sr++) {
+          var rObj = simRows[sr];
+          var rLine = el('div', 'display:grid;grid-template-columns:44px 1fr 60px 66px 52px 48px;align-items:center;padding:5px 0;border-bottom:1px dashed ' + borderCol + ';font-size:10.5px');
+          rLine.appendChild(el('span', 'font-weight:900;opacity:0.75', rObj.lbl));
+          rLine.appendChild(el('span', 'font-weight:900', rObj.modal.toLocaleString('en-US', { maximumFractionDigits: 0 })));
+          rLine.appendChild(el('span', 'font-weight:800;color:#EF4444', rObj.risk.toLocaleString('en-US', { maximumFractionDigits: 1 })));
+          rLine.appendChild(el('span', 'font-weight:800;color:#10B981', '+' + rObj.tp.toLocaleString('en-US', { maximumFractionDigits: 0 })));
+          rLine.appendChild(el('span', 'font-weight:900;text-align:right;color:#38BDF8', rObj.lot));
+          rLine.appendChild(el('span', 'font-weight:900;text-align:right;color:#F59E0B', rObj.tpPips));
+          tblInner.appendChild(rLine);
+        }
+        tblCard.appendChild(tblInner); wrap.appendChild(tblCard);
+      }
+      if (tab === 'news') {
+        while (wrap.children.length > 1) wrap.removeChild(wrap.lastChild);
+        var curSym = getStr('vz_dc_cur', '$');
+        var pAmt = parseFloat(getStr('vz_dc_prin', '100')) || 100;
+        var rPct = parseFloat(getStr('vz_dc_rate', '10')) || 10;
+        var rFreq = getStr('vz_dc_freq', 'daily');
+        var dY = Math.max(0, parseInt(getStr('vz_dc_y', '0'), 10) || 0);
+        var dM = Math.max(0, parseInt(getStr('vz_dc_m', '1'), 10) || 0);
+        var dD = Math.max(0, parseInt(getStr('vz_dc_d', '0'), 10) || 0);
+        var incWk = getStr('vz_dc_wk', 'YES');
+        var reinvP = parseFloat(getStr('vz_dc_reinv', '100')) || 100;
+        var contribMode = getStr('vz_dc_cmode', 'NONE');
+        var contribAmt = parseFloat(getStr('vz_dc_camt', '50')) || 0;
+        var sDate = getStr('vz_dc_sdate', new Date().toISOString().slice(0, 10));
+
+        var topPlan = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:2px 2px');
+        topPlan.appendChild(el('span', 'font-size:10.5px;font-weight:900;opacity:0.8', 'DAILY COMPOUND CALCULATOR'));
+                var lnkGroup = el('div', 'display:flex;align-items:center;gap:5px');
+        var actPairNow = String(getStr(KEYS.PAIR, 'XAUUSD'));
+        var bTv = el('a', 'text-decoration:none;border:1px solid rgba(16,185,129,0.35);border-radius:8px;padding:4px 8px;font-size:9px;font-weight:900;background:rgba(16,185,129,0.14);color:#10B981', '📈 ' + actPairNow + ' ↗');
+                bTv.href = 'https://tradingview.com'; bTv.target = '_blank';
 
 
-    root.appendChild(wrap);
+        var bFf = el('a', 'text-decoration:none;border:1px solid rgba(59,130,246,0.35);border-radius:8px;padding:4px 8px;font-size:9px;font-weight:900;background:rgba(59,130,246,0.14);color:#3B82F6', '🌐 FF ↗');
+        bFf.href = 'https://forexfactory.com'; bFf.target = '_blank';
+        lnkGroup.appendChild(bTv); lnkGroup.appendChild(bFf);
+        topPlan.appendChild(lnkGroup);
+wrap.appendChild(topPlan);
+
+
+        var card = el('div', 'padding:12px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:10px');
+
+        var curRow = el('div', 'display:flex;flex-direction:column;gap:4px');
+        curRow.appendChild(el('span', 'font-size:9.5px;font-weight:800;opacity:0.7', 'Currency:'));
+        var curBar = el('div', 'display:grid;grid-template-columns:repeat(5,1fr);gap:4px');
+        var syms = new Array('$', '€', '£', '₹', '¥');
+        for (var ci = 0; ci < syms.length; ci++) {
+          (function(sy) {
+            var act = curSym === sy;
+            var bc = el('button', 'border:none;border-radius:8px;padding:6px;font-size:12px;font-weight:900;cursor:pointer;background:' + (act ? '#F97316' : 'rgba(125,125,125,0.14)') + ';color:' + (act ? '#fff' : 'inherit'), sy);
+            bc.onclick = function() { setVal('vz_dc_cur', sy); renderApp(); };
+            curBar.appendChild(bc);
+          })(syms.slice(ci, ci + 1).pop());
+        }
+        curRow.appendChild(curBar); card.appendChild(curRow);
+
+        var pBox = el('div', 'display:flex;flex-direction:column;gap:4px');
+        pBox.appendChild(el('span', 'font-size:9.5px;font-weight:800;opacity:0.7', 'Principal amount:'));
+        var pWrap = el('div', 'display:flex;align-items:center;border:1px solid ' + borderCol + ';border-radius:10px;overflow:hidden;background:rgba(125,125,125,0.06)');
+        pWrap.appendChild(el('span', 'padding:8px 11px;font-size:13px;font-weight:900;background:rgba(125,125,125,0.12)', curSym));
+        var pInp = el('input', 'flex:1;padding:8px 10px;border:none;background:transparent;color:inherit;font-size:14px;font-weight:900;outline:none');
+        pInp.type = 'number'; pInp.step = '1'; pInp.value = String(pAmt);
+        pInp.onchange = function() { var v = parseFloat(pInp.value); if (!isNaN(v) && v > 0) { setVal('vz_dc_prin', String(v)); renderApp(); } };
+        pWrap.appendChild(pInp); pBox.appendChild(pWrap); card.appendChild(pBox);
+
+        var rBox = el('div', 'display:flex;flex-direction:column;gap:4px');
+        rBox.appendChild(el('span', 'font-size:9.5px;font-weight:800;opacity:0.7', 'Rate (%):'));
+        var rGrid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:6px');
+        var rWrap = el('div', 'display:flex;align-items:center;border:1px solid ' + borderCol + ';border-radius:10px;padding:0 10px;background:rgba(125,125,125,0.06)');
+        var rInp = el('input', 'width:100%;padding:8px 0;border:none;background:transparent;color:inherit;font-size:14px;font-weight:900;outline:none');
+        rInp.type = 'number'; rInp.step = '0.5'; rInp.value = String(rPct);
+        rInp.onchange = function() { var v = parseFloat(rInp.value); if (!isNaN(v) && v >= 0) { setVal('vz_dc_rate', String(v)); renderApp(); } };
+        rWrap.appendChild(rInp); rWrap.appendChild(el('span', 'font-size:12px;font-weight:900;opacity:0.6', '%'));
+        var bFreq = el('button', 'border:1px solid ' + borderCol + ';border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer;background:rgba(125,125,125,0.1);color:inherit;text-transform:lowercase', rFreq + ' ▾');
+        bFreq.onclick = function() { var nf = rFreq === 'daily' ? 'weekly' : (rFreq === 'weekly' ? 'monthly' : 'daily'); setVal('vz_dc_freq', nf); renderApp(); };
+        rGrid.appendChild(rWrap); rGrid.appendChild(bFreq); rBox.appendChild(rGrid); card.appendChild(rBox);
+
+        var ymdGrid = el('div', 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px');
+        function mkYmd(lbl, val, kName) {
+          var w = el('div', 'display:flex;flex-direction:column;gap:3px');
+          w.appendChild(el('span', 'font-size:9.5px;font-weight:800;opacity:0.7', lbl));
+          var i = el('input', 'width:100%;padding:7px 9px;border-radius:9px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.06);color:inherit;font-size:13px;font-weight:900;box-sizing:border-box;outline:none');
+          i.type = 'number'; i.min = '0'; i.value = String(val);
+          i.onchange = function() { var v = parseInt(i.value, 10); if (!isNaN(v) && v >= 0) { setVal(kName, String(v)); renderApp(); } };
+          w.appendChild(i); return w;
+        }
+        ymdGrid.appendChild(mkYmd('Years:', dY, 'vz_dc_y'));
+        ymdGrid.appendChild(mkYmd('Months:', dM, 'vz_dc_m'));
+        ymdGrid.appendChild(mkYmd('Days:', dD, 'vz_dc_d'));
+        card.appendChild(ymdGrid);
+
+        var wkRiGrid = el('div', 'display:grid;grid-template-columns:1.2fr 1fr;gap:8px');
+        var wkCol = el('div', 'display:flex;flex-direction:column;gap:4px');
+        wkCol.appendChild(el('span', 'font-size:9px;font-weight:800;opacity:0.7', 'Include all days of week?'));
+        var wkBtns = el('div', 'display:grid;grid-template-columns:1fr 1fr;border-radius:9px;overflow:hidden;border:1px solid ' + borderCol);
+        var bYes = el('button', 'border:none;padding:7px;font-size:11px;font-weight:900;cursor:pointer;background:' + (incWk === 'YES' ? '#F97316' : 'rgba(125,125,125,0.1)') + ';color:' + (incWk === 'YES' ? '#fff' : 'inherit'), 'Yes');
+        var bNo = el('button', 'border:none;padding:7px;font-size:11px;font-weight:900;cursor:pointer;background:' + (incWk === 'NO' ? '#F97316' : 'rgba(125,125,125,0.1)') + ';color:' + (incWk === 'NO' ? '#fff' : 'inherit'), 'No');
+        bYes.onclick = function() { setVal('vz_dc_wk', 'YES'); renderApp(); };
+        bNo.onclick = function() { setVal('vz_dc_wk', 'NO'); renderApp(); };
+        wkBtns.appendChild(bYes); wkBtns.appendChild(bNo); wkCol.appendChild(wkBtns);
+
+        var riCol = el('div', 'display:flex;flex-direction:column;gap:4px');
+        riCol.appendChild(el('span', 'font-size:9px;font-weight:800;opacity:0.7', 'Daily reinvest rate'));
+        var bRe = el('button', 'border:1px solid ' + borderCol + ';border-radius:9px;padding:7px 9px;font-size:11.5px;font-weight:900;cursor:pointer;background:rgba(125,125,125,0.1);color:inherit', reinvP + '% ▾');
+        bRe.onclick = function() { var nr = reinvP === 100 ? 80 : (reinvP === 80 ? 75 : (reinvP === 75 ? 50 : (reinvP === 50 ? 25 : 100))); setVal('vz_dc_reinv', String(nr)); renderApp(); };
+        riCol.appendChild(bRe);
+        wkRiGrid.appendChild(wkCol); wkRiGrid.appendChild(riCol); card.appendChild(wkRiGrid);
+
+        var cCol = el('div', 'display:flex;flex-direction:column;gap:4px');
+        cCol.appendChild(el('span', 'font-size:9px;font-weight:800;opacity:0.7', 'Additional contributions: (optional)'));
+        var cTabs = el('div', 'display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:9px;overflow:hidden;border:1px solid ' + borderCol);
+        var cOpts = new Array({ k: 'NONE', lb: 'None' }, { k: 'DEP', lb: 'Deposits' }, { k: 'WD', lb: 'Withdrawals' });
+        for (var oi = 0; oi < cOpts.length; oi++) {
+          (function(co) {
+            var act = contribMode === co.k;
+            var bc = el('button', 'border:none;padding:7px 4px;font-size:10.5px;font-weight:900;cursor:pointer;background:' + (act ? '#F97316' : 'rgba(125,125,125,0.1)') + ';color:' + (act ? '#fff' : 'inherit'), co.lb);
+            bc.onclick = function() { setVal('vz_dc_cmode', co.k); renderApp(); };
+            cTabs.appendChild(bc);
+          })(cOpts.slice(oi, oi + 1).pop());
+        }
+        cCol.appendChild(cTabs);
+        if (contribMode !== 'NONE') {
+          var cInRow = el('div', 'display:flex;align-items:center;gap:6px;margin-top:4px');
+          cInRow.appendChild(el('span', 'font-size:10px;font-weight:800;opacity:0.75', (contribMode === 'DEP' ? 'Monthly Deposit (' : 'Monthly Withdrawal (') + curSym + '):'));
+          var cInp = el('input', 'width:90px;padding:5px 8px;border-radius:8px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.08);color:inherit;font-size:12px;font-weight:900');
+          cInp.type = 'number'; cInp.value = String(contribAmt);
+          cInp.onchange = function() { var v = parseFloat(cInp.value); if (!isNaN(v) && v >= 0) { setVal('vz_dc_camt', String(v)); renderApp(); } };
+          cInRow.appendChild(cInp); cCol.appendChild(cInRow);
+        }
+        card.appendChild(cCol);
+
+        var dtRow = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:2px');
+        var dtLeft = el('div', 'display:flex;flex-direction:column;gap:3px;flex:1');
+        var dtLblRow = el('div', 'display:flex;align-items:center;gap:6px');
+        dtLblRow.appendChild(el('span', 'font-size:9.5px;font-weight:800;opacity:0.7', 'Start date?'));
+        var bToday = el('button', 'border:none;background:transparent;color:#F97316;font-size:9.5px;font-weight:900;text-decoration:underline;cursor:pointer;padding:0', 'today');
+        bToday.onclick = function() { setVal('vz_dc_sdate', new Date().toISOString().slice(0, 10)); renderApp(); };
+        dtLblRow.appendChild(bToday); dtLeft.appendChild(dtLblRow);
+        var dtInp = el('input', 'padding:7px 9px;border-radius:9px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.06);color:inherit;font-size:12px;font-weight:800');
+        dtInp.type = 'date'; dtInp.value = sDate;
+        dtInp.onchange = function() { if (dtInp.value) { setVal('vz_dc_sdate', dtInp.value); renderApp(); } };
+        dtLeft.appendChild(dtInp);
+        var bCalc = el('button', 'border:none;border-radius:10px;padding:11px 16px;font-size:12px;font-weight:900;cursor:pointer;background:#65A30D;color:#fff;align-self:flex-end', 'Calculate');
+        bCalc.onclick = function() { renderApp(); vzToast('Calculated!', false); };
+        dtRow.appendChild(dtLeft); dtRow.appendChild(bCalc); card.appendChild(dtRow);
+        wrap.appendChild(card);
+
+        var startObj = new Date(sDate + 'T00:00:00');
+        if (isNaN(startObj.getTime())) startObj = new Date();
+        var endObj = new Date(startObj.getTime());
+        endObj.setFullYear(endObj.getFullYear() + dY);
+        endObj.setMonth(endObj.getMonth() + dM);
+        endObj.setDate(endObj.getDate() + dD);
+        var totalCalDays = Math.max(1, Math.round((endObj.getTime() - startObj.getTime()) / 86400000));
+
+        var bal = pAmt, totProfit = 0, totWithdrawn = 0, lastMonth = startObj.getMonth();
+        var rows = new Array();
+        var stepInterval = totalCalDays > 90 ? 30 : 1;
+
+        for (var d = 1; d <= totalCalDays; d++) {
+          var curD = new Date(startObj.getTime() + (d * 86400000));
+          var dow = curD.getDay();
+          var isWeekend = (dow === 0 || dow === 6);
+          if (curD.getMonth() !== lastMonth) {
+            if (contribMode === 'DEP') bal += contribAmt;
+            else if (contribMode === 'WD') bal = Math.max(0, bal - contribAmt);
+            lastMonth = curD.getMonth();
+          }
+          var dayGain = 0;
+          if (incWk === 'YES' || !isWeekend) {
+            if (rFreq === 'daily') dayGain = (bal * rPct) / 100;
+            else if (rFreq === 'weekly' && d % 7 === 0) dayGain = (bal * rPct) / 100;
+            else if (rFreq === 'monthly' && d % 30 === 0) dayGain = (bal * rPct) / 100;
+          }
+          var reinvPart = (dayGain * reinvP) / 100;
+          var wdPart = dayGain - reinvPart;
+          bal += reinvPart;
+          totProfit += dayGain;
+          totWithdrawn += wdPart;
+
+          if (d % stepInterval === 0 || d === totalCalDays) {
+            rows.push({
+                       dt: curD.getFullYear() + '-' + String(curD.getMonth() + 1).padStart(2, '0') + '-' + String(curD.getDate()).padStart(2, '0'),
+
+              gain: dayGain,
+              cumP: totProfit,
+              endB: bal
+            });
+          }
+        }
+
+        var resCard = el('div', 'padding:13px 14px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:8px');
+        var resTop = el('div', 'display:flex;justify-content:space-between;align-items:center');
+        var rL = el('div');
+        rL.appendChild(el('div', 'font-size:9px;font-weight:900;opacity:0.6', 'FINAL BALANCE (' + endObj.toISOString().slice(0, 10) + ')'));
+        rL.appendChild(el('div', 'font-size:18px;font-weight:900;margin-top:2px;color:#10B981', curSym + bal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })));
+        var rR = el('div', 'text-align:right');
+        rR.appendChild(el('div', 'font-size:9px;font-weight:900;opacity:0.6', 'TOTAL PROFIT'));
+        rR.appendChild(el('div', 'font-size:14px;font-weight:900;margin-top:2px;color:#F97316', '+' + curSym + totProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })));
+        if (totWithdrawn > 0) rR.appendChild(el('div', 'font-size:9px;font-weight:800;opacity:0.75', 'Withdrawn: ' + curSym + totWithdrawn.toFixed(2)));
+        resTop.appendChild(rL); resTop.appendChild(rR); resCard.appendChild(resTop);
+        wrap.appendChild(resCard);
+
+        var tCard = el('div', 'padding:10px 12px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:4px');
+        var th = el('div', 'display:grid;grid-template-columns:76px 1fr 1fr 1fr;padding-bottom:6px;border-bottom:1px solid ' + borderCol + ';font-size:8.5px;font-weight:900;opacity:0.65');
+        th.appendChild(el('span', '', 'DATE')); th.appendChild(el('span', 'text-right', 'PROFIT')); th.appendChild(el('span', 'text-right', 'TOTAL')); th.appendChild(el('span', 'text-right', 'BALANCE'));
+        tCard.appendChild(th);
+
+        for (var ri = 0; ri < rows.length; ri++) {
+          var rw = rows[ri];
+          var rl = el('div', 'display:grid;grid-template-columns:76px 1fr 1fr 1fr;align-items:center;padding:5px 0;border-bottom:1px dashed ' + borderCol + ';font-size:10px');
+          rl.appendChild(el('span', 'font-weight:800;opacity:0.75', rw.dt));
+          rl.appendChild(el('span', 'font-weight:800;text-align:right;color:#10B981', '+' + rw.gain.toLocaleString('en-US', { maximumFractionDigits: 1 })));
+          rl.appendChild(el('span', 'font-weight:800;text-align:right;color:#F97316', rw.cumP.toLocaleString('en-US', { maximumFractionDigits: 0 })));
+          rl.appendChild(el('span', 'font-weight:900;text-align:right', curSym + rw.endB.toLocaleString('en-US', { maximumFractionDigits: 0 })));
+          tCard.appendChild(rl);
+        }
+        wrap.appendChild(tCard);
+      }
+
+      root.appendChild(wrap);
+
 
         var navBg = isDark ? 'rgba(15,23,42,0.92)' : 'rgba(255,255,255,0.96)';
     var navBorder = isDark ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.1)';
@@ -2173,7 +2725,8 @@
       { k: 'guard', ic: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>', lb: L.tGuard },
       { k: 'levels', ic: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="19" y2="18"/><circle cx="19" cy="12" r="2"/></svg>', lb: L.tLevels },
       { k: 'jurnal', ic: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>', lb: L.tJurnal },
-      { k: 'news', ic: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>', lb: L.tNews }
+      { k: 'news', ic: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>', lb: 'Plan' }
+
     );
     for (var nv = 0; nv < navItems.length; nv++) {
       (function(ni) {
