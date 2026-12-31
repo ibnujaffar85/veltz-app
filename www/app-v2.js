@@ -1106,50 +1106,62 @@
         biasCard.appendChild(bL); biasCard.appendChild(bR); wrap.appendChild(biasCard);
 
 
-      var cleanCard = el('div', 'padding:12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:2px');
-      var cTop = el('div', 'display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:800;margin-bottom:6px');
-      var tLeft = { id: 'SNR, PIVOT & ORDER BLOCK', en: 'SNR, PIVOT & ORDER BLOCK', ja: 'SNR・ピボット・オーダーブロック', zh: '支撑阻力、枢轴点与订单块', ru: 'SNR, ПИВОТ И ОРДЕР-БЛОК', es: 'SNR, PIVOTE Y ORDER BLOCK' };
-      var tRight = { id: 'LEVEL HARGA', en: 'PRICE LEVEL', ja: '価格レベル', zh: '价格水平', ru: 'УРОВЕНЬ ЦЕНЫ', es: 'NIVEL DE PRECIO' };
-      cTop.appendChild(el('span', 'opacity:0.7', tLeft[langCode] || tLeft.en));
-      cTop.appendChild(el('span', 'color:#2563EB', tRight[langCode] || tRight.en));
-      cleanCard.appendChild(cTop);
+              var bufPts = parseInt(getStr('vz_sl_buf', '80'), 10);
+        if (isNaN(bufPts)) bufPts = 80;
+        var rng2 = Math.abs(high - low);
+        var f38 = isBull ? (high - rng2 * 0.382) : (low + rng2 * 0.382);
+        var f61 = isBull ? (high - rng2 * 0.618) : (low + rng2 * 0.618);
 
-            var cleanRows = new Array(
-        { name: 'Resistance 2 (R2)', val: r2.toFixed(2), slRef: r2 },
-        { name: 'Supply / Bearish OB', val: (high - ob).toFixed(2) + ' – ' + high.toFixed(2), slRef: high },
-        { name: 'Resistance 1 (R1)', val: r1.toFixed(2), slRef: r1 },
-        { name: 'Intraday VWAP', val: vwap.toFixed(2), slRef: vwap },
-        { name: 'Pivot Point (PP)', val: pp.toFixed(2), slRef: pp },
-        { name: 'Fibo 61.8% (Golden)', val: f618.toFixed(2), slRef: f618 },
-        { name: 'Equilibrium (50%)', val: eq.toFixed(2), slRef: eq },
-        { name: 'Support 1 (S1)', val: s1.toFixed(2), slRef: s1 },
-        { name: 'Demand / Bullish OB', val: low.toFixed(2) + ' – ' + (low + ob).toFixed(2), slRef: low },
-        { name: 'Support 2 (S2)', val: s2.toFixed(2), slRef: s2 }
-      );
+        var cleanCard = el('div', 'padding:12px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:4px');
+        var cTop = el('div', 'display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid ' + borderCol + ';font-size:9px;font-weight:900');
+        cTop.appendChild(el('span', 'opacity:0.65', 'SNR, PIVOT & OB (' + (isBull ? 'BULL' : 'BEAR') + ')'));
+        var bBuf = el('button', 'border:1px solid rgba(59,130,246,0.35);border-radius:7px;padding:3px 7px;font-size:9px;font-weight:900;cursor:pointer;background:rgba(59,130,246,0.14);color:#3B82F6', 'Buffer SL: +' + bufPts + ' ✎');
+        bBuf.onclick = function() {
+                  var nxt = bufPts === 0 ? 50 : (bufPts === 50 ? 80 : (bufPts === 80 ? 100 : (bufPts === 100 ? 150 : (bufPts === 150 ? 200 : 0))));
 
-      for (var cr = 0; cr < cleanRows.length; cr++) {
-        (function(item) {
-          var rowEl = el('div', 'display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid ' + borderCol + ';gap:4px');
-          var leftBox = el('div', 'width:182px;min-width:182px;display:flex;justify-content:space-between;align-items:center;gap:4px');
-          leftBox.appendChild(el('span', 'font-size:10.5px;font-weight:700;white-space:nowrap', item.name));
-          if (item.slRef && entry > 0) {
-            var pips = Math.max(10, Math.round(Math.abs(entry - item.slRef) * mult));
+          setVal('vz_sl_buf', String(nxt)); renderApp();
+        };
+        cTop.appendChild(bBuf);
+        cleanCard.appendChild(cTop);
+
+        var cleanRows = new Array(
+          { name: 'Resistance 2 (R2)', val: r2.toFixed(dec2), slRef: r2, c: '#EF4444' },
+          { name: 'Supply / Bearish OB', val: (high - ob).toFixed(dec2) + ' - ' + high.toFixed(dec2), slRef: high, c: '#EF4444' },
+          { name: 'Resistance 1 (R1)', val: r1.toFixed(dec2), slRef: r1, c: '#EF4444' },
+          { name: 'Intraday VWAP', val: vwap.toFixed(dec2), slRef: vwap, c: '#F59E0B' },
+          { name: 'Pivot Point (PP)', val: pp.toFixed(dec2), slRef: pp, c: '#F59E0B' },
+          { name: 'Equilibrium (50%)', val: eq.toFixed(dec2), slRef: eq, c: '#38BDF8' },
+          { name: 'Fibo 38.2% (' + (isBull ? 'Bull' : 'Bear') + ')', val: f38.toFixed(dec2), slRef: f38, c: '#38BDF8' },
+          { name: 'Fibo 61.8% (Golden)', val: f61.toFixed(dec2), slRef: f61, c: '#38BDF8' },
+          { name: 'Support 1 (S1)', val: s1.toFixed(dec2), slRef: s1, c: '#10B981' },
+          { name: 'Demand / Bullish OB', val: low.toFixed(dec2) + ' - ' + (low + ob).toFixed(dec2), slRef: low, c: '#10B981' },
+          { name: 'Support 2 (S2)', val: s2.toFixed(dec2), slRef: s2, c: '#10B981' }
+        );
+
+        for (var cr = 0; cr < cleanRows.length; cr++) {
+          (function(item) {
+            var rowEl = el('div', 'display:grid;grid-template-columns:1fr 78px 108px;align-items:center;gap:4px;padding:6px 0;border-bottom:1px dashed ' + borderCol);
+            rowEl.appendChild(el('span', 'font-size:10.5px;font-weight:800;color:' + item.c, item.name));
+
+            var diffPts = Math.round((item.slRef - entry) * ptM);
+            var totalSl = Math.max(10, Math.abs(diffPts) + bufPts);
             var isSell = item.slRef > entry;
-            var btnSl = el('button', 'border:none;border-radius:5px;padding:2px 6px;font-size:8.5px;font-weight:900;letter-spacing:0.2px;cursor:pointer;white-space:nowrap;background:' + (isSell ? 'rgba(239,68,68,0.14)' : 'rgba(16,185,129,0.14)') + ';color:' + (isSell ? '#EF4444' : '#10B981'), 'TRADE →');
+            var btnSl = el('button', 'width:100%;border:none;border-radius:6px;padding:4px 0;font-size:8.5px;font-weight:900;cursor:pointer;text-align:center;background:' + (isSell ? 'rgba(239,68,68,0.16)' : 'rgba(16,185,129,0.16)') + ';color:' + (isSell ? '#EF4444' : '#10B981'), isSell ? 'SL SELL →' : 'SL BUY →');
             btnSl.onclick = function() {
-              setVal(KEYS.SL, String(pips));
-              setVal(KEYS.TAB, 'guard');
-              renderApp();
-              vzToast((isSell ? 'SELL' : 'BUY') + ' • SL: ' + pips + ' pts | TP (1:2): ' + (pips * 2) + ' pts', false);
+              setVal(KEYS.SL, String(totalSl)); setVal(KEYS.TAB, 'guard'); renderApp();
+              vzToast((isSell ? 'SELL' : 'BUY') + ' SL ' + totalSl + ' pts (+' + bufPts + ' buf)', false);
             };
-            leftBox.appendChild(btnSl);
-          }
-          rowEl.appendChild(leftBox);
-          rowEl.appendChild(el('span', 'font-size:10.5px;font-weight:900;font-family:monospace;white-space:nowrap;text-align:right', item.val));
-          cleanCard.appendChild(rowEl);
-        })(cleanRows.slice(cr, cr + 1).pop());
-      }
-      wrap.appendChild(cleanCard);
+            rowEl.appendChild(btnSl);
+
+            var rBox = el('div', 'text-align:right');
+            rBox.appendChild(el('div', 'font-size:11px;font-weight:900', item.val));
+            rBox.appendChild(el('div', 'font-size:8.5px;font-weight:800;opacity:0.65', (diffPts >= 0 ? '+' : '') + diffPts + ' pts'));
+            rowEl.appendChild(rBox);
+            cleanCard.appendChild(rowEl);
+          })(cleanRows.slice(cr, cr + 1).pop());
+        }
+        wrap.appendChild(cleanCard);
+
     }
 
 
