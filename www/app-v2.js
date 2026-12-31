@@ -229,46 +229,92 @@
     box.appendChild(row); ov.appendChild(box); document.body.appendChild(ov);
   }
 
-    function parseMT5Text(raw) {
+      function getVTSession(dateStr, hourNum) {
+    var parts = String(dateStr || '').split('-');
+    var y = parseInt(parts[0], 10) || 2026;
+    var m = parseInt(parts[1], 10) || 1;
+    var d = parseInt(parts[2], 10) || 1;
+    var mar1 = new Date(Date.UTC(y, 2, 1)).getUTCDay();
+    var dstStart = 1 + ((7 - mar1) % 7) + 7;
+    var nov1 = new Date(Date.UTC(y, 10, 1)).getUTCDay();
+    var dstEnd = 1 + ((7 - nov1) % 7);
+    var isDst = (m > 3 && m < 11) || (m === 3 && d >= dstStart) || (m === 11 && d < dstEnd);
+    var h = isNaN(hourNum) ? 15 : hourNum;
+    if (isDst) {
+      if (h >= 3 && h <= 10) return 'Asian Session';
+      if (h >= 11 && h <= 15) return 'London Session';
+      return 'New York Session';
+    } else {
+      if (h >= 2 && h <= 9) return 'Asian Session';
+      if (h >= 10 && h <= 14) return 'London Session';
+      return 'New York Session';
+    }
+  }
+
+      function parseMT5Text(raw) {
     var out = new Array();
-    var lines = String(raw || '').split('\n');
-    var curPair = 'XAUUSD', curSide = '', curDate = new Date().toISOString().slice(0, 10), curHour = new Date().getHours();
+    var lines = String(raw || '').split(/\r?\n/);
+    var curPair = 'XAUUSD', curSide = 'BUY', curDate = '', curTime = '', curHour = 15, skipNext = false;
     for (var i = 0; i < lines.length; i++) {
-      var ln = lines.slice(i, i + 1).pop().trim();
+      var ln = lines[i].trim();
       if (!ln) continue;
-      var pm = ln.match(/\b([A-Z]{6}(?:\.[A-Za-z0-9]+|-[A-Za-z0-9]+|c|m)?)\b/);
-      if (pm && !/^(POSISI|ORDER|DEAL|BALANCE|CREDIT|DEPOSIT|SALDO|KOMISI|SWAP)$/i.test(pm[1])) {
-        curPair = pm[1].replace(/(\.c|-ECNc|-ECN|c|m)$/i, '');
+
+      if (/^(Saldo|Balance|Keuntungan|Deposito|Penarikan|Profit|Deposit|Withdrawal|Kredit|Credit|Komisi|Commission|Swap)\b/i.test(ln)) {
+        var balM = ln.match(/^Saldo\s*[:\s]+\s*([-+]?[\d\s,.]+)/i);
+        if (balM && ln.indexOf('Transfer') === -1) {
+          var newBal = parseFloat(balM[1].replace(/\s+/g, '').replace(/,/g, ''));
+          if (!isNaN(newBal) && newBal > 0) setVal(KEYS.BAL, newBal.toFixed(2));
+        }
+        skipNext = /^Saldo$/i.test(ln);
+        continue;
       }
-      var sm = ln.match(/\b(buy|sell)\s+(\d+\.\d+)\b/i);
+      if (skipNext || /^Transfer\s+(In|Out)/i.test(ln)) {
+        skipNext = false;
+        continue;
+      }
+
+      var pm = ln.match(/\b([A-Z]{6}(?:-[A-Za-z0-9]+|\.[a-z]+)?)\b/);
+      if (pm && !/^(POSISI|ORDER|DEAL|BALANCE|CREDIT|PROFIT|DEPOSIT|SALDO|RIWAYAT|SEMUA|SIMBOL|QUOTE|CHART|PESAN)$/i.test(pm[1])) {
+        curPair = pm[1].replace(/(-ECNc|-ECN|\.c|-c|-m|\.m)$/i, '').toUpperCase();
+      }
+
+      var sm = ln.match(/\b(buy|sell)\s+(0\.\d+|[1-9]\d*(?:\.\d+)?)/i);
       if (sm) {
-        curSide = sm[1].toUpperCase() + ' ' + sm[2] + ' LOT';
+        curSide = sm[1].toUpperCase() + ' ' + sm[2];
       }
-      var dm = ln.match(/(\d{4})\.(\d{2})\.(\d{2})\s+(\d{2}):(\d{2})/);
+
+      var dm = ln.match(/(\d{4})[\.\-\/](\d{2})[\.\-\/](\d{2})\s+(\d{2}):(\d{2})(?::\d{2})?/);
       if (dm) {
         curDate = dm[1] + '-' + dm[2] + '-' + dm[3];
+        curTime = dm[4] + ':' + dm[5];
         curHour = parseInt(dm[4], 10);
       }
-      if (ln.indexOf('->') !== -1 || ln.indexOf('→') !== -1) continue;
-         var balM = ln.match(/^(?:Saldo|Balance)\s*:\s*([-+]?\d[\d\s]*\.\d{2})/i);
-   if (balM) {
-     var newBal = parseFloat(balM[1].replace(/\s+/g, ''));
-     if (!isNaN(newBal) && newBal > 0) setVal(KEYS.BAL, String(newBal));
-     continue;
-   }
-   if (/^(Keuntungan|Deposito|Penarikan|Swap|Komisi):/i.test(ln)) continue;
 
-      var nums = ln.match(/[-+]?\d[\d\s]*\.\d{2}/g);
-      if (nums && nums.length > 0 && !dm && !pm && !sm) {
-        var val = parseFloat(nums.slice(nums.length - 1).pop().replace(/\s+/g, ''));
-        if (!isNaN(val) && Math.abs(val) < 100000) {
-          var sName = curHour >= 13 && curHour < 21 ? 'New York' : (curHour >= 7 ? 'London' : 'Asia');
-          out.push({ pair: curPair + (curSide ? ' • ' + curSide : ''), pnl: val, date: curDate, hour: curHour, session: sName });
+      var cleanLn = ln;
+      if (dm) cleanLn = cleanLn.replace(dm[0], ' ');
+      if (sm) cleanLn = cleanLn.replace(sm[0], ' ');
+      cleanLn = cleanLn.replace(/[\d\s,.]+\s*(?:->|→|➡)\s*[\d\s,.]+/g, ' ');
+
+      var nums = cleanLn.match(/[-+]?\d[\d\s,]*\.\d{2}\b/g);
+      if (nums && nums.length > 0 && curDate) {
+        var val = parseFloat(nums[nums.length - 1].replace(/\s+/g, '').replace(/,/g, ''));
+        if (!isNaN(val) && Math.abs(val) > 0 && Math.abs(val) < 100000) {
+          var sName = getVTSession(curDate, curHour);
+          out.push({
+            pair: curPair + ' (' + curSide + ')',
+            val: parseFloat(val.toFixed(2)),
+            date: curDate,
+            time: curTime || '15:00',
+            session: sName
+          });
+          curDate = '';
+          curTime = '';
         }
       }
     }
     return out;
   }
+
 
 
     function getMonthlyNewsItems(L) {
@@ -1879,60 +1925,113 @@
           var bCan = el('button', 'border:none;border-radius:10px;padding:8px 14px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(148,163,184,0.18);color:' + fgMain, L.mCan);
           var bOk = el('button', 'border:none;border-radius:10px;padding:8px 16px;font-size:11px;font-weight:800;cursor:pointer;background:#2563EB;color:#FFFFFF', L.mImp);
           bCan.onclick = function() { document.body.removeChild(ov); };
-          bOk.onclick = function() {
-            var raw = ta.value;
-            if (!raw) return;
-            var items = parseMT5Text(raw);
-            if (items.length === 0) { vzToast('0 trade', true); return; }
-            var added = 0;
-            for (var k = items.length - 1; k >= 0; k--) {
-              var it = items.slice(k, k + 1).pop();
-              var isDup = false;
-              for (var c = 0; c < list.length; c++) {
-                var ex = list.slice(c, c + 1).pop();
-                if (ex.date === it.date && ex.hour === it.hour && ex.pair === it.pair && Math.abs(ex.pnl - it.pnl) < 0.001) { isDup = true; break; }
-              }
-              if (!isDup) { addTrade(it.pair, it.pnl, it.session); added++; }
+                  bOk.onclick = function() {
+          var raw = ta.value;
+          if (!raw) return;
+          var items = parseMT5Text(raw);
+          if (items.length === 0) { vzToast('Format MT5 tidak terbaca', true); return; }
+          var cleanOld = new Array();
+          var curList = loadTrades();
+          for (var z = 0; z < curList.length; z++) {
+            var oldIt = curList[z];
+            if (oldIt && parseFloat(oldIt.pnl) !== 0) cleanOld.push(oldIt);
+          }
+          saveTrades(cleanOld);
+          var added = 0;
+          for (var k = items.length - 1; k >= 0; k--) {
+            var it = items[k];
+            var isDup = false;
+            var latestList = loadTrades();
+            for (var c = 0; c < latestList.length; c++) {
+              var ex = latestList[c];
+              if (ex.date === it.date && ex.time === it.time && Math.abs(parseFloat(ex.pnl) - it.val) < 0.001) { isDup = true; break; }
             }
-            document.body.removeChild(ov);
-            renderApp();
-            vzToast('+' + added + ' MT5', false);
-          };
+            if (!isDup) {
+              addTrade(it.pair, it.val, it.session, it.date, it.time, 'MT5-' + it.date + '-' + it.time + '-' + k);
+              added++;
+            }
+          }
+          document.body.removeChild(ov);
+          renderApp();
+          vzToast('+' + added + ' MT5 imported!', false);
+        };
+
           btnRow.appendChild(bCan); btnRow.appendChild(bOk);
           box.appendChild(btnRow); ov.appendChild(box); document.body.appendChild(ov);
           ta.focus();
         };
 
                
-        var bMan = el('button', 'background:rgba(16,185,129,0.18);color:#10B981;border:none;padding:10px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer', L.jMan);
-                        bMan.onclick = function() {
-          var ov = el('div', 'position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999');
-          var box = el('div', 'width:100%;max-width:340px;background:' + bgCard + ';color:' + fgMain + ';border:1px solid ' + borderCol + ';border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 40px rgba(0,0,0,0.4)');
-          box.appendChild(el('div', 'font-size:13px;font-weight:900', L.mManT));
-          var inp = el('input', 'width:100%;border-radius:10px;padding:10px;font-size:13px;font-weight:800;outline:none;background:' + (isDark ? '#0F172A' : '#F8FAFC') + ';color:' + fgMain + ';border:1px solid ' + borderCol);
-          inp.type = 'number'; inp.step = 'any'; inp.placeholder = L.mManPh;
+                var bMan = el('button', 'background:rgba(16,185,129,0.14);color:#10B981;border:1px solid rgba(16,185,129,0.28);border-radius:11px;padding:10px;font-size:11px;font-weight:900;cursor:pointer', L.bMan || '+ Catat Manual');
+        bMan.onclick = function() {
+          var ov = el('div', 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.68);display:flex;align-items:center;justify-content:center;padding:16px');
+          var box = el('div', 'width:100%;max-width:340px;background:' + bgCard + ';border:1px solid ' + borderCol + ';border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px');
+          box.appendChild(el('div', 'font-size:13px;font-weight:900', L.mManT || '+ Catat P/L & Swap Manual'));
+
+          var isNeg = false, catMode = 'MANUAL';
+          var signRow = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:6px');
+          var bPlus = el('button', 'border:none;border-radius:10px;padding:8px;font-size:11px;font-weight:900;cursor:pointer;background:#10B981;color:#fff', '+ PROFIT');
+          var bMin = el('button', 'border:1px solid ' + borderCol + ';border-radius:10px;padding:8px;font-size:11px;font-weight:900;cursor:pointer;background:transparent;color:#EF4444', '- LOSS / SWAP');
+          bPlus.onclick = function() { isNeg = false; bPlus.style.background = '#10B981'; bPlus.style.color = '#fff'; bMin.style.background = 'transparent'; bMin.style.color = '#EF4444'; };
+          bMin.onclick = function() { isNeg = true; bMin.style.background = '#EF4444'; bMin.style.color = '#fff'; bPlus.style.background = 'transparent'; bPlus.style.color = '#10B981'; };
+          signRow.appendChild(bPlus); signRow.appendChild(bMin);
+          box.appendChild(signRow);
+
+          var catRow = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:6px');
+          var bCatTr = el('button', 'border:none;border-radius:10px;padding:7px;font-size:10px;font-weight:900;cursor:pointer;background:#2563EB;color:#fff', 'TRADE MANUAL');
+          var bCatSw = el('button', 'border:1px solid ' + borderCol + ';border-radius:10px;padding:7px;font-size:10px;font-weight:900;cursor:pointer;background:transparent;color:#F59E0B', 'SWAP / KOMISI');
+          bCatTr.onclick = function() { catMode = 'MANUAL'; bCatTr.style.background = '#2563EB'; bCatTr.style.color = '#fff'; bCatSw.style.background = 'transparent'; bCatSw.style.color = '#F59E0B'; };
+          bCatSw.onclick = function() {
+            catMode = 'SWAP / KOMISI';
+            bCatSw.style.background = '#F59E0B'; bCatSw.style.color = '#fff';
+            bCatTr.style.background = 'transparent'; bCatTr.style.color = '#2563EB';
+            bMin.onclick();
+          };
+          catRow.appendChild(bCatTr); catRow.appendChild(bCatSw);
+          box.appendChild(catRow);
+
+          var inp = el('input', 'width:100%;padding:10px 12px;border-radius:11px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.08);color:inherit;font-size:14px;font-weight:900;box-sizing:border-box');
+          inp.type = 'number'; inp.step = '0.01'; inp.placeholder = 'Contoh: 31.68';
           box.appendChild(inp);
-          var btnRow = el('div', 'display:flex;gap:8px;justify-content:flex-end');
-          var bCan = el('button', 'border:none;border-radius:10px;padding:8px 14px;font-size:11px;font-weight:800;cursor:pointer;background:rgba(148,163,184,0.18);color:' + fgMain, L.mCan);
-          var bOk = el('button', 'border:none;border-radius:10px;padding:8px 16px;font-size:11px;font-weight:800;cursor:pointer;background:#10B981;color:#FFFFFF', L.mSave);
+
+          var dInp = el('input', 'width:100%;padding:8px 12px;border-radius:10px;border:1px solid ' + borderCol + ';background:rgba(125,125,125,0.08);color:inherit;font-size:12px;font-weight:800;box-sizing:border-box');
+          dInp.type = 'date'; dInp.value = new Date().toISOString().slice(0, 10);
+          box.appendChild(dInp);
+
+          var btnRow = el('div', 'display:flex;justify-content:flex-end;gap:8px;margin-top:4px');
+          var bCan = el('button', 'border:none;border-radius:10px;padding:8px 12px;font-size:11px;font-weight:900;cursor:pointer;background:rgba(125,125,125,0.14);color:inherit', L.mCan || 'BATAL');
+          var bOk = el('button', 'border:none;border-radius:10px;padding:8px 14px;font-size:11px;font-weight:900;cursor:pointer;background:#10B981;color:#fff', L.mSave || 'SIMPAN');
           bCan.onclick = function() { document.body.removeChild(ov); };
           bOk.onclick = function() {
-            var val = parseFloat(inp.value);
-            if (!isNaN(val)) { addTrade(getStr(KEYS.PAIR, 'XAUUSD'), val, sessName); document.body.removeChild(ov); renderApp(); vzToast('OK!', false); }
+            var rawVal = Math.abs(parseFloat(inp.value));
+            if (!isNaN(rawVal) && rawVal > 0) {
+              var finalPnl = isNeg ? -rawVal : rawVal;
+              var pickDate = dInp.value || new Date().toISOString().slice(0, 10);
+              var labelTxt = catMode === 'SWAP / KOMISI' ? 'SWAP / KOMISI' : (getStr(KEYS.PAIR, 'XAUUSD') + ' (MANUAL)');
+              addTrade(labelTxt, finalPnl, catMode === 'SWAP / KOMISI' ? 'Broker Fee' : 'Manual Entry', pickDate, '23:59', 'MAN-' + Date.now());
+              document.body.removeChild(ov);
+              renderApp();
+            }
           };
           btnRow.appendChild(bCan); btnRow.appendChild(bOk);
-          box.appendChild(btnRow); ov.appendChild(box); document.body.appendChild(ov);
+          box.appendChild(btnRow); ov.appendChild(box);
+          document.body.appendChild(ov);
           inp.focus();
         };
 
 
 
+
         var bRst = el('button', 'background:rgba(239,68,68,0.18);color:#EF4444;border:none;padding:10px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer', 'Reset');
-                        bRst.onclick = function() {
-          vzConfirm(L.mRstT, L, bgCard, fgMain, borderCol, function() {
-            setVal(KEYS.LIST, '[]'); renderApp(); vzToast('OK!', false);
+                                bRst.onclick = function() {
+                    vzConfirm(L.mRstT || 'Hapus seluruh riwayat transaksi?', L, bgCard, '#0F172A', borderCol, function() {
+
+            saveTrades(new Array());
+            renderApp();
+            vzToast('Riwayat transaksi dihapus', false);
           });
         };
+
 
 
         btnGrid.appendChild(lblImp); btnGrid.appendChild(bPaste);
