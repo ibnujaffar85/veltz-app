@@ -630,6 +630,9 @@
       sessCard.appendChild(sTop);
       sessCard.appendChild(el('div', 'font-size:10px;opacity:0.78', sessDesc));
       wrap.appendChild(sessCard);
+      if (new Date().getHours() === 4) {
+          wrap.appendChild(el('div', 'padding:10px 12px;border-radius:12px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);color:#FCA5A5;font-size:10.5px;font-weight:900;line-height:1.4', '⚠️ SPREAD ROLLOVER (04:00–05:00 WIB): Pergantian hari server broker — spread melar, tunda entry baru!'));
+        }
 
 
       var trades = loadTrades();
@@ -641,30 +644,35 @@
         if (tr.date === todayStr && tr.type === 'LOSS') todayLoss++;
       }
 
-      if (todayLoss >= 2) {
-        wrap.appendChild(el('div', 'padding:10px 12px;border-radius:12px;background:rgba(239,68,68,0.18);border:1px solid #EF4444;color:#F87171;font-size:11px;font-weight:800',
-          '🛑 COOLDOWN SHIELD: Sudah ' + todayLoss + 'x SL hari ini. Istirahat untuk cegah Revenge Trading!'));
-      } else if (todayLoss === 1) {
-        wrap.appendChild(el('div', 'padding:10px 12px;border-radius:12px;background:rgba(245,158,11,0.18);border:1px solid #F59E0B;color:#FBBF24;font-size:11px;font-weight:800',
-         L.dynPen
- ));
-      }
+      if (todayLoss >= 4) {
+          wrap.appendChild(el('div', 'padding:10px 12px;border-radius:12px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;font-size:10.5px;font-weight:800;line-height:1.4', '🛑 COOLDOWN SHIELD: Sudah ' + todayLoss + 'x SL hari ini. Jeda sejenak demi keamanan modal.'));
+        } else if (todayLoss === 3) {
+          wrap.appendChild(el('div', 'padding:10px 12px;border-radius:12px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#FCD34D;font-size:10.5px;font-weight:800;line-height:1.4', L.dynPen.replace('1x', '3x')));
+        }
 
-      var bal = getNum(KEYS.BAL, 1740);
-      var pair = getStr(KEYS.PAIR, 'XAUUSD');
-      var baseRisk = getNum(KEYS.RISK, 1);
-      var effRisk = todayLoss === 1 ? (baseRisk * 0.5) : baseRisk;
-      var sl = getNum(KEYS.SL, 250);
-      var rr = getNum(KEYS.RR, 2.0);
-      var tp = Math.round(sl * rr);
+        var jNet = 0;
+        for (var jn = 0; jn < trades.length; jn++) { jNet += (parseFloat(trades[jn].pnl) || 0); }
+        var jCompBal = Math.max(0, getNum(KEYS.BAL, 0) + jNet);
+        var bal = getNum('vz_guard_bal', getNum(KEYS.BAL, 1912));
+        var pair = getStr(KEYS.PAIR, 'XAUUSD');
+        var baseRisk = getNum(KEYS.RISK, 1);
+        var effRisk = todayLoss >= 3 ? (baseRisk * 0.5) : baseRisk;
+        var sl = getNum(KEYS.SL, 250);
+        var rr = getNum(KEYS.RR, 2.0);
+        var tp = Math.round(sl * rr);
 
-      var cardBal = el('div', 'padding:12px 14px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
-      cardBal.appendChild(el('span', 'font-size:11px;font-weight:800;opacity:0.75', L.bal));
-      var inpBal = el('input', 'width:130px;text-align:right;border:none;background:transparent;color:' + fgMain + ';font-size:16px;font-weight:900;outline:none');
-      inpBal.type = 'number'; inpBal.step = 'any'; inpBal.value = bal;
-      inpBal.onchange = function() { setVal(KEYS.BAL, inpBal.value); renderApp(); };
-      cardBal.appendChild(inpBal);
-      wrap.appendChild(cardBal);
+        var cardBal = el('div', 'padding:12px 14px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center;gap:6px');
+        var balL = el('div');
+        balL.appendChild(el('div', 'font-size:10px;font-weight:900;opacity:0.65', L.bal));
+        var bSyncJ = el('button', 'margin-top:4px;border:1px solid rgba(16,185,129,0.4);border-radius:6px;padding:3px 7px;font-size:8.5px;font-weight:900;cursor:pointer;background:rgba(16,185,129,0.14);color:#10B981', '↻ Jurnal ($' + jCompBal.toFixed(2) + ')');
+        bSyncJ.onclick = function() { setVal('vz_guard_bal', jCompBal.toFixed(2)); renderApp(); vzToast('Saldo Guard disinkronkan ke Jurnal ($' + jCompBal.toFixed(2) + ')', false); };
+        balL.appendChild(bSyncJ);
+        cardBal.appendChild(balL);
+        var inpBal = el('input', 'width:125px;border:none;background:transparent;color:inherit;font-size:18px;font-weight:900;text-align:right');
+        inpBal.type = 'number'; inpBal.step = '0.01'; inpBal.value = bal;
+        inpBal.onchange = function() { setVal('vz_guard_bal', inpBal.value); renderApp(); };
+        cardBal.appendChild(inpBal);
+        wrap.appendChild(cardBal)
 
       var cardPair = el('div', 'padding:12px 14px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
       cardPair.appendChild(el('span', 'font-size:11px;font-weight:800;opacity:0.75', L.pair));
@@ -739,17 +747,40 @@
       var winUsd = (lot * tp * ptVal).toFixed(2);
       var ready = chk1 && chk2;
 
-            var lotCard = el('div', 'padding:14px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + (ready ? '#10B981' : borderCol) + ';display:flex;justify-content:space-between;align-items:center');
-      var lLeft = el('div');
-      lLeft.appendChild(el('div', 'font-size:10px;font-weight:800;opacity:0.7', L.lot + ' (' + effRisk + '%)'));
-      lLeft.appendChild(el('div', 'font-size:30px;font-weight:900;color:#10B981;margin:2px 0', lot.toFixed(2)));
-      lLeft.appendChild(el('div', 'font-size:11px;font-weight:700;opacity:0.85', 'Loss: -$' + lossUsd + ' | TP: +$' + winUsd + ' USD'));
+            var splitN = parseInt(getStr('vz_split_n', '1'), 10);
+        if (isNaN(splitN) || splitN < 1) splitN = 1;
+        var perLayerLot = Math.max(0.01, Math.floor((lot / splitN) * 100) / 100);
+        var lotToCopy = splitN > 1 ? perLayerLot.toFixed(2) : lot.toFixed(2);
 
-      var btnReady = el('button', 'padding:10px 14px;border-radius:12px;border:none;font-size:11px;font-weight:900;background:' + (ready ? '#10B981' : 'rgba(148,163,184,0.2)') + ';color:' + (ready ? '#fff' : fgMain), ready ? L.ready : L.lock);
-      lotCard.appendChild(lLeft); lotCard.appendChild(btnReady);
-      wrap.appendChild(lotCard);
-              var dLimitPct = parseFloat(getStr('vz_dlimit_pct', '6')) || 6;
-        var balNow = getNum(KEYS.BAL, 500);
+        var lotCard = el('div', 'padding:14px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center;gap:8px');
+        var lLeft = el('div');
+        var topLotRow = el('div', 'display:flex;align-items:center;gap:6px');
+        topLotRow.appendChild(el('span', 'font-size:10px;font-weight:900;opacity:0.65', L.lot + ' (' + effRisk + '%)'));
+        var bSp = el('button', 'border:1px solid rgba(59,130,246,0.4);border-radius:6px;padding:2px 6px;font-size:8.5px;font-weight:900;cursor:pointer;background:rgba(59,130,246,0.14);color:#3B82F6', 'Split: ' + splitN + 'x ✎');
+        bSp.onclick = function() { var nx = splitN === 1 ? 2 : (splitN === 2 ? 3 : 1); setVal('vz_split_n', String(nx)); renderApp(); };
+        topLotRow.appendChild(bSp);
+        lLeft.appendChild(topLotRow);
+
+        var lotBig = el('div', 'font-size:28px;font-weight:900;color:#10B981;margin:2px 0;cursor:pointer', splitN > 1 ? (splitN + ' × ' + perLayerLot.toFixed(2)) : lot.toFixed(2));
+        lotBig.onclick = function() {
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(lotToCopy); }
+          vzToast('Lot ' + lotToCopy + ' disalin ke clipboard!', false);
+        };
+        lLeft.appendChild(lotBig);
+        var ltTxt = 'Loss: -$' + Number(lossUsd).toFixed(2) + ' | TP: +$' + Number(winUsd).toFixed(2);
+        lLeft.appendChild(el('div', 'font-size:10.5px;font-weight:800;opacity:0.75', ltTxt));
+
+        var btnReady = el('button', 'padding:10px 12px;border-radius:12px;border:none;font-size:10px;font-weight:900;cursor:pointer;background:' + (ready ? '#10B981' : 'rgba(125,125,125,0.16)') + ';color:' + (ready ? '#fff' : 'inherit'), ready ? L.ready : L.lock);
+        btnReady.onclick = function() {
+          if (!ready) { vzToast('Centang kedua konfirmasi di atas dulu!', true); return; }
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(lotToCopy); }
+          vzToast('SIAP ENTRY! Lot ' + lotToCopy + ' disalin', false);
+        };
+        lotCard.appendChild(lLeft); lotCard.appendChild(btnReady);
+        wrap.appendChild(lotCard);
+
+        var dLimitPct = parseFloat(getStr('vz_dlimit_pct', '10')) || 10;
+        var balNow = getNum('vz_guard_bal', getNum(KEYS.BAL, 1912));
         var riskPctNow = getNum(KEYS.RISK, 2);
         var maxDailyLoss = (balNow * dLimitPct) / 100;
         var riskPerTrade = (balNow * riskPctNow) / 100;
@@ -796,9 +827,47 @@
         shieldCard.appendChild(barBg);
         wrap.appendChild(shieldCard);
 
-    }
+    var bepCard = el('div', 'padding:12px 14px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;flex-direction:column;gap:8px');
+        var bepTop = el('div', 'display:flex;justify-content:space-between;align-items:center');
+        bepTop.appendChild(el('span', 'font-size:10px;font-weight:900;opacity:0.75', '🛡️ BEP & PROFIT LOCK (1-TAP COPY)'));
+        var bepDir = getStr('vz_bep_dir', 'BUY');
+        var bDirBtn = el('button', 'border:none;border-radius:6px;padding:3px 8px;font-size:9px;font-weight:900;cursor:pointer;background:' + (bepDir === 'BUY' ? 'rgba(16,185,129,0.2);color:#10B981' : 'rgba(239,68,68,0.2);color:#EF4444'), bepDir + ' ⇄');
+        bDirBtn.onclick = function() { setVal('vz_bep_dir', bepDir === 'BUY' ? 'SELL' : 'BUY'); renderApp(); };
+        bepTop.appendChild(bDirBtn);
+        bepCard.appendChild(bepTop);
 
-    else if (tab === 'levels') {
+        var bepGrid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px');
+        var bEntBox = el('div', 'padding:8px 10px;border-radius:10px;background:rgba(125,125,125,0.08)');
+        bEntBox.appendChild(el('div', 'font-size:8.5px;font-weight:800;opacity:0.65', 'HARGA ENTRY'));
+        var inpBEnt = el('input', 'width:100%;border:none;background:transparent;color:inherit;font-size:14px;font-weight:900;margin-top:2px');
+        inpBEnt.type = 'number'; inpBEnt.step = 'any'; inpBEnt.value = getStr('vz_bep_ent', String(getNum(KEYS.ENTRY, 3545)));
+        inpBEnt.onchange = function() { setVal('vz_bep_ent', inpBEnt.value); renderApp(); };
+        bEntBox.appendChild(inpBEnt);
+
+        var bLockBox = el('div', 'padding:8px 10px;border-radius:10px;background:rgba(125,125,125,0.08)');
+        bLockBox.appendChild(el('div', 'font-size:8.5px;font-weight:800;opacity:0.65', 'KUNCI PROFIT (PTS)'));
+        var inpBLock = el('input', 'width:100%;border:none;background:transparent;color:inherit;font-size:14px;font-weight:900;margin-top:2px');
+        inpBLock.type = 'number'; inpBLock.value = getStr('vz_bep_pts', '100');
+        inpBLock.onchange = function() { setVal('vz_bep_pts', inpBLock.value); renderApp(); };
+        bLockBox.appendChild(inpBLock);
+        bepGrid.appendChild(bEntBox); bepGrid.appendChild(bLockBox);
+        bepCard.appendChild(bepGrid);
+
+        var pMult = (pair.indexOf('XAU') !== -1 || pair.indexOf('BTC') !== -1) ? 100 : (pair.indexOf('JPY') !== -1 ? 1000 : 100000);
+        var dFix = pMult === 100 ? 2 : (pMult === 1000 ? 3 : 5);
+        var eNum = parseFloat(inpBEnt.value) || 0;
+        var lPts = parseFloat(inpBLock.value) || 0;
+        var slLockPrice = (bepDir === 'BUY' ? (eNum + (lPts / pMult)) : (eNum - (lPts / pMult))).toFixed(dFix);
+
+        var btnCopyBep = el('button', 'width:100%;padding:9px;border:none;border-radius:10px;background:rgba(59,130,246,0.18);color:#60A5FA;font-size:10.5px;font-weight:900;cursor:pointer', '📋 SALIN SL LOCK: ' + slLockPrice + ' (+' + lPts + ' pts)');
+        btnCopyBep.onclick = function() {
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(slLockPrice); }
+          vzToast('Harga SL Lock ' + slLockPrice + ' disalin!', false);
+        };
+        bepCard.appendChild(btnCopyBep);
+        wrap.appendChild(bepCard);
+
+   } else if (tab === 'levels') {
       var entry = getNum(KEYS.ENTRY, 3595.00);
       var high = getNum(KEYS.HIGH, 3640.35);
       var low = getNum(KEYS.LOW, 3568.55);
@@ -1138,6 +1207,10 @@
         bP2000.onclick = function() { setVal('vz_sl_buf', '2000'); renderApp(); };
         bufWrap.appendChild(bP500); bufWrap.appendChild(bP1000); bufWrap.appendChild(bP2000);
         cTop.appendChild(bufWrap);
+      var lvlMode = getStr('vz_lvl_mode', 'ALL');
+          var bMode = el('button', 'border:1px solid rgba(59,130,246,0.4);border-radius:6px;padding:2px 6px;font-size:8.5px;font-weight:900;cursor:pointer;background:rgba(59,130,246,0.14);color:#60A5FA', lvlMode === 'CORE' ? 'Fokus ✎' : 'Semua ✎');
+          bMode.onclick = function() { setVal('vz_lvl_mode', lvlMode === 'CORE' ? 'ALL' : 'CORE'); renderApp(); };
+          cTop.appendChild(bMode);
        
         cleanCard.appendChild(cTop);
 
@@ -1157,6 +1230,7 @@
 
         for (var cr = 0; cr < cleanRows.length; cr++) {
           (function(item) {
+            if (lvlMode === 'CORE' && (item.name.indexOf('R2') !== -1 || item.name.indexOf('S2') !== -1 || item.name.indexOf('VWAP') !== -1 || item.name.indexOf('38.2%') !== -1)) return;
             var rowEl = el('div', 'display:grid;grid-template-columns:1fr 78px 108px;align-items:center;gap:4px;padding:6px 0;border-bottom:1px dashed ' + borderCol);
             rowEl.appendChild(el('span', 'font-size:10.5px;font-weight:800;color:' + item.c, item.name));
 
@@ -1165,9 +1239,12 @@
             var isSell = item.slRef > entry;
             var btnSl = el('button', 'width:100%;border:none;border-radius:6px;padding:4px 0;font-size:8.5px;font-weight:900;cursor:pointer;text-align:center;background:' + (isSell ? 'rgba(239,68,68,0.16)' : 'rgba(16,185,129,0.16)') + ';color:' + (isSell ? '#EF4444' : '#10B981'), isSell ? 'SL SELL →' : 'SL BUY →');
             btnSl.onclick = function() {
-              setVal(KEYS.SL, String(totalSl)); setVal(KEYS.TAB, 'guard'); renderApp();
-              vzToast((isSell ? 'SELL' : 'BUY') + ' SL ' + totalSl + ' pts (+' + bufPts + ' buf)', false);
-            };
+            var dNum = ptM === 100 ? 2 : (ptM === 1000 ? 3 : 5);
+            var exactSl = (isSell ? (item.slRef + (bufPts / ptM)) : (item.slRef - (bufPts / ptM))).toFixed(dNum);
+            if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(exactSl); }
+            setVal(KEYS.SL, String(totalSl)); setVal(KEYS.TAB, 'guard'); renderApp();
+            vzToast((isSell ? 'SL SELL ' : 'SL BUY ') + exactSl + ' disalin! (' + totalSl + ' pts)', false);
+          };
             rowEl.appendChild(btnSl);
 
             var rBox = el('div', 'text-align:right');
@@ -1642,6 +1719,39 @@
         var score = tradeOnlyCount > 0 ? Math.max(10, Math.min(99, Math.round((wr * 0.65) + (Math.min(parseFloat(pf), 3) * 12) - (tilt * 5)))) : 0;
 
         if (jSub === 'ringkasan') {
+          var sMap = {};
+        for (var ei = 0; ei < list.length; ei++) {
+          var eIt = list[ei];
+          if (!eIt || String(eIt.pair || '').indexOf('SWAP') !== -1) continue;
+          var sn = eIt.session || 'Lainnya';
+          if (!sMap[sn]) sMap[sn] = { pnl: 0, w: 0, tot: 0 };
+          var ep = parseFloat(eIt.pnl) || 0;
+          sMap[sn].pnl += ep; sMap[sn].tot++;
+          if (ep > 0) sMap[sn].w++;
+        }
+        var bestS = null, leakS = null;
+        for (var sk in sMap) {
+          if (!sMap.hasOwnProperty(sk)) continue;
+          if (!bestS || sMap[sk].pnl > sMap[bestS].pnl) bestS = sk;
+          if (!leakS || sMap[sk].pnl < sMap[leakS].pnl) leakS = sk;
+        }
+        if (bestS) {
+          var edCard = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px');
+          var bObj = sMap[bestS], bWr = Math.round((bObj.w / bObj.tot) * 100);
+          var cBest = el('div', 'padding:10px 12px;border-radius:14px;background:' + bgCard + ';border:1px solid rgba(16,185,129,0.35)');
+          cBest.appendChild(el('div', 'font-size:9px;font-weight:900;color:#10B981', '🔥 SESI PALING CUAN'));
+          cBest.appendChild(el('div', 'font-size:13px;font-weight:900;margin-top:2px', bestS + ' (' + bWr + '% WR)'));
+          cBest.appendChild(el('div', 'font-size:10px;font-weight:800;color:#10B981', '+$' + bObj.pnl.toFixed(2) + ' (' + bObj.tot + ' trx)'));
+          edCard.appendChild(cBest);
+          var lObj = sMap[leakS], lWr = Math.round((lObj.w / lObj.tot) * 100);
+          var isNeg = lObj.pnl < 0;
+          var cLeak = el('div', 'padding:10px 12px;border-radius:14px;background:' + bgCard + ';border:1px solid ' + (isNeg ? 'rgba(239,68,68,0.35)' : borderCol));
+          cLeak.appendChild(el('div', 'font-size:9px;font-weight:900;color:' + (isNeg ? '#EF4444' : '#F59E0B'), isNeg ? '⚠️ TITIK BOCOR' : '📊 SESI TERENDAH'));
+          cLeak.appendChild(el('div', 'font-size:13px;font-weight:900;margin-top:2px', leakS + ' (' + lWr + '% WR)'));
+          cLeak.appendChild(el('div', 'font-size:10px;font-weight:800;color:' + (isNeg ? '#EF4444' : 'inherit'), (lObj.pnl >= 0 ? '+$' : '-$') + Math.abs(lObj.pnl).toFixed(2) + ' (' + lObj.tot + ' trx)'));
+          edCard.appendChild(cLeak);
+          wrap.appendChild(edCard);
+        }
           var initBal = parseFloat(getStr(KEYS.BAL, '500')) || 500;
           var curEqBal = initBal + net;
           var balCard = el('div', 'padding:12px 14px;border-radius:16px;background:' + bgCard + ';border:1px solid ' + borderCol + ';display:flex;justify-content:space-between;align-items:center');
