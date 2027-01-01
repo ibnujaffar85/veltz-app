@@ -135,7 +135,119 @@
 
     }
   };
+var GUIDE_6 = {
+    id: [
+      ['🛡️ TAB GUARD (KALKULATOR RISIKO)', '• BALANCE & ↻ Jurnal: Isi saldo bebas atau ketuk ↻ Jurnal untuk sinkron otomatis dengan hasil gulungan Jurnal.\n• Split 1x/2x/3x & Lot: Ketuk Split untuk membagi lot menjadi 2–3 layer entry, ketuk angka Lot hijau untuk menyalin ke MT5.\n• Daily Risk Shield: Mengatur batas maksimal kerugian harian (%) sebelum tombol entry dikunci.\n• BEP & Profit Lock: Menghitung harga geser SL untuk mengunci profit/komisi (1-tap salin).'],
+      ['📊 TAB LEVELS (PETA HARGA & SL)', '• H/L/C D1: Masukkan High, Low, Close kemarin dari MT5 untuk menghitung Pivot, OB, dan Fibo otomatis.\n• Buf & Fokus/Semua: Atur jarak aman SL (Points) dan ringkas tampilan ke 7 level utama.\n• SL BUY / SL SELL: Langsung menyalin harga SL final (sudah termasuk buffer) ke clipboard HP.'],
+      ['📒 TAB JURNAL (EVALUASI MT5)', '• Tempel MT5 & + Catat Manual: Tempel hasil salinan riwayat MT5 (jam server otomatis dikonversi ke WIB & sesi) atau catat manual.\n• ✏️ Ubah & 🗑️ Hapus: Koreksi nominal P/L atau sesi langsung per transaksi.\n• Cadangkan & Pulihkan: Salin kode backup sebelum update APK dan pulihkan kembali kapan saja.'],
+      ['📈 TAB PLAN & SINKRONISASI ONLINE', '• Daily Compound: Simulasi pertumbuhan saldo harian.\n• Tombol Chart & FF (Pojok Kanan): Saat HP terhubung internet (online), ketuk Chart untuk membuka grafik langsung di TradingView dan ketuk FF untuk memantau jadwal berita berdampak tinggi di Forex Factory.']
+    ],
+    en: [
+      ['🛡️ GUARD TAB (RISK CALCULATOR)', '• BALANCE & ↻ Journal: Enter custom balance or tap ↻ Journal to auto-sync with your Journal net balance.\n• Split 1x/2x/3x & Lot: Tap Split to divide lot into 2–3 layers, tap the green Lot number to copy to MT5.\n• Daily Risk Shield: Sets max daily loss limit (%) before locking execution.\n• BEP & Profit Lock: Calculates exact SL lock price to cover commission/profit (1-tap copy).'],
+      ['📊 LEVELS TAB (PRICE & SL MAP)', '• H/L/C D1: Input yesterday High, Low, Close from MT5 to auto-calculate Pivot, OB, and Fibo.\n• Buf & Focus/All: Set SL safety buffer (Points) and toggle between 7 core levels or full map.\n• SL BUY / SL SELL: Auto-copies the exact final SL price (including buffer) to clipboard.'],
+      ['📒 JOURNAL TAB (MT5 ANALYTICS)', '• Paste MT5 & + Manual: Paste MT5 history text (auto-converts broker server time & session) or log manually.\n• ✏️ Edit & 🗑️ Delete: Adjust P/L or session on any individual trade.\n• Backup & Restore: Copy backup string before updating APK and restore anytime.'],
+      ['📈 PLAN TAB & ONLINE SYNC', '• Daily Compound: Simulate daily account compounding growth.\n• Chart & FF Buttons (Top Right): While online, tap Chart to open live TradingView charts and tap FF to check high-impact news on Forex Factory.']
+    ],
+    ja: [
+      ['🛡️ ガードタブ（リスク計算）', '• 残高 & ↻ Jurnal: 任意の残高を入力するか、↻ Jurnalで日誌の純残高と自動同期します。\n• Split 1x/2x/3x & ロット: 分割エントリー数を切替、緑のロット数をタップでMT5用にコピー。\n• Daily Risk Shield: 1日の最大損失許容率(%)を設定し、超過時にエントリーをロックします。\n• BEP & Profit Lock: 手数料や利益を確保するSL移動価格を計算しワンタップコピー。'],
+      ['📊 レベルタブ（価格＆SLマップ）', '• H/L/C D1: MT5の前日高値・安値・終値を入力し、ピボット・OB・フィボを自動算出。\n• Buf & Fokus/Semua: SL余裕幅(Points)を設定し、主要7レベル表示と全表示を切替。\n• SL BUY / SL SELL: 余裕幅を含めた最終SL価格をクリップボードへ自動コピーします。'],
+      ['📒 日誌タブ（MT5取引分析）', '• MT5貼付 & 手動入力: MT5履歴テキストを貼付（サーバー時間を自動変換）または手動記録。\n• ✏️ 編集 & 🗑️ 削除: 各取引の損益やセッションを個別に修正・削除可能。\n• バックアップ＆復元: APK更新前にデータをコピー保存し、いつでも復元できます。'],
+      ['📈 プランタブ＆オンライン連携', '• 複利計算: 日次の資金増加シミュレーションを行います。\n• Chart & FFボタン（右上）: オンライン接続時、ChartでTradingViewチャートを開き、FFでForex Factoryの重要指標スケジュールを即座に確認できます。']
+    ],
+    zh: [
+      ['🛡️ 风控卫士 (GUARD)', '• 余额与 ↻ Jurnal：自由输入账户余额，或点击 ↻ Jurnal 自动同步日志净余额。\n• Split 1x/2x/3x 与手数：点击 Split 拆分2-3笔分批入场，点击绿色手数一键复制至MT5。\n• 每日风险护盾：设定单日最大亏损比例(%)，达到上限自动锁定交易。\n• 保本与锁利 (BEP)：自动计算保本/锁利止损价格，一键复制。'],
+      ['📊 关键点位 (LEVELS)', '• H/L/C D1：输入MT5昨日最高/最低/收盘价，自动计算枢轴点、订单块与斐波那契。\n• 缓冲与精简/全部：设置止损缓冲点数，一键切换7个核心点位或完整列表。\n• SL BUY / SL SELL：自动计算并复制包含缓冲的最终止损价格。'],
+      ['📒 交易日志 (JOURNAL)', '• 粘贴MT5与手动记录：粘贴MT5历史文本（自动转换时区与交易时段）或手动录入。\n• ✏️ 编辑与 🗑️ 删除：支持单笔修改盈亏金额或所属时段。\n• 备份与恢复：更新APK前一键复制备份代码，随时完整恢复数据。'],
+      ['📈 复利计划与在线同步', '• 每日复利计算：模拟账户每日复利增长曲线。\n• Chart 与 FF 按钮（右上角）：联网状态下，点击 Chart 同步打开 TradingView 图表，点击 FF 查看 Forex Factory 财经日历。']
+    ],
+    ru: [
+      ['🛡️ ВКЛАДКА GUARD (РИСК-МЕНЕДЖМЕНТ)', '• Баланс и ↻ Jurnal: Введите любой баланс или нажмите ↻ Jurnal для синхронизации с журналом.\n• Split 1x/2x/3x и Лот: Разделение входа на 2–3 ордера; нажатие на лот копирует его для MT5.\n• Daily Risk Shield: Лимит дневного убытка (%), блокирующий новые входы при достижении.\n• BEP и Фиксация прибыли: Расчёт цены переноса SL в безубыток/плюс в 1 касание.'],
+      ['📊 ВКЛАДКА LEVELS (УРОВНИ И SL)', '• H/L/C D1: Введите High, Low, Close из MT5 для расчёта Pivot, OB и Фибоначчи.\n• Buf и Фокус/Все: Запас SL (в пунктах) и переключение между 7 главными и всеми уровнями.\n• SL BUY / SL SELL: Автоматически копирует точную итоговую цену SL с учётом буфера.'],
+      ['📒 ВКЛАДКА ЖУРНАЛ (АНАЛИЗ MT5)', '• Вставка MT5 и Ручной ввод: Вставьте историю из MT5 (автоконвертация времени и сессии).\n• ✏️ Изменить и 🗑️ Удалить: Редактирование прибыли или сессии каждой отдельной сделки.\n• Резервная копия: Сохраните код данных перед обновлением APK и восстановите в любой момент.'],
+      ['📈 ВКЛАДКА PLAN И ОНЛАЙН-СИНХРОНИЗАЦИЯ', '• Калькулятор сложного процента: Расчёт ежедневного роста депозита.\n• Кнопки Chart и FF (вверху справа): При наличии интернета Chart открывает график TradingView, а FF — календарь новостей Forex Factory.']
+    ],
+    es: [
+      ['🛡️ PESTAÑA GUARD (GESTIÓN DE RIESGO)', '• Saldo y ↻ Jurnal: Ingresa saldo libre o toca ↻ Jurnal para sincronizar con el Diario.\n• Split 1x/2x/3x y Lote: Divide entradas en 2–3 capas; toca el lote verde para copiar a MT5.\n• Daily Risk Shield: Fija el límite máximo de pérdida diaria (%) antes de bloquear entradas.\n• BEP y Bloqueo de Ganancia: Calcula el precio exacto de SL para asegurar ganancia en 1 toque.'],
+      ['📊 PESTAÑA LEVELS (NIVELES Y SL)', '• H/L/C D1: Ingresa Máximo, Mínimo y Cierre de ayer (MT5) para calcular Pivot, OB y Fibo.\n• Buf y Enfoque/Todos: Ajusta margen SL (puntos) y alterna entre 7 niveles clave o vista completa.\n• SL BUY / SL SELL: Copia automáticamente el precio final de SL (con margen incluido).'],
+      ['📒 PESTAÑA DIARIO (ANÁLISIS MT5)', '• Pegar MT5 y Manual: Pega el historial de MT5 (convierte hora y sesión) o registra manual.\n• ✏️ Editar y 🗑️ Borrar: Corrige P/L o sesión en cada operación individual.\n• Respaldo y Restaurar: Copia tus datos antes de actualizar el APK y restáuralos cuando quieras.'],
+      ['📈 PESTAÑA PLAN Y SINCRONIZACIÓN ONLINE', '• Interés Compuesto Diario: Simula el crecimiento diario de tu cuenta.\n• Botones Chart y FF (Arriba a la derecha): Estando online, toca Chart para abrir gráficos en TradingView y FF para ver noticias de alto impacto en Forex Factory.']
+    ]
+  };
 
+  var TR_DICT = {
+    'Batas %:': { en: 'Limit %:', ja: '上限 %:', zh: '上限 %:', ru: 'Лимит %:', es: 'Límite %:' },
+    'Sisa Peluru:': { en: 'Ammo Left:', ja: '残り弾数:', zh: '剩余子弹:', ru: 'Запас SL:', es: 'Tiros disp.:' },
+    '🛡️ BEP & PROFIT LOCK (1-TAP COPY)': { en: '🛡️ BEP & PROFIT LOCK (1-TAP COPY)', ja: '🛡️ 建値＆利益ロック (ワンタップコピー)', zh: '🛡️ 保本与锁利 (一键复制)', ru: '🛡️ БЕЗУБЫТОК И LOCK (1-ТАП)', es: '🛡️ BEP Y BLOQUEO GANANCIA (1-TOQUE)' },
+    'HARGA ENTRY': { en: 'ENTRY PRICE', ja: 'エントリー価格', zh: '入场价格', ru: 'ЦЕНА ВХОДА', es: 'PRECIO ENTRADA' },
+    'KUNCI PROFIT (PTS)': { en: 'LOCK PROFIT (PTS)', ja: '利益確保幅 (PTS)', zh: '锁定盈利 (PTS)', ru: 'ФИКС. ПРИБЫЛЬ (PTS)', es: 'ASEGURAR GANANCIA (PTS)' },
+    'SALIN SL LOCK:': { en: 'COPY SL LOCK:', ja: 'SLロックをコピー:', zh: '复制锁利止损:', ru: 'КОПИРОВАТЬ SL LOCK:', es: 'COPIAR SL LOCK:' },
+    'Isi H/L/C D1 dari MT5:': { en: 'Enter D1 H/L/C from MT5:', ja: 'MT5から前日H/L/Cを入力:', zh: '输入MT5昨日高/低/收:', ru: 'Введите D1 H/L/C из MT5:', es: 'Ingresa H/L/C D1 de MT5:' },
+    'BIAS ZONA SAAT INI': { en: 'CURRENT ZONE BIAS', ja: '現在のゾーンバイアス', zh: '当前区域偏向', ru: 'ТЕКУЩИЙ УКЛОН ЗОНЫ', es: 'SESGO DE ZONA ACTUAL' },
+    '▲ BULLISH (Di Atas PP)': { en: '▲ BULLISH (Above PP)', ja: '▲ 強気・ブル (PPより上)', zh: '▲ 看涨 (位于PP上方)', ru: '▲ БЫЧИЙ (Выше PP)', es: '▲ ALCISTA (Sobre PP)' },
+    '▼ BEARISH (Di Bawah PP)': { en: '▼ BEARISH (Below PP)', ja: '▼ 弱気・ベア (PPより下)', zh: '▼ 看跌 (位于PP下方)', ru: '▼ МЕДВЕЖИЙ (Ниже PP)', es: '▼ BAJISTA (Bajo PP)' },
+    'Zona Premium (Area Supply)': { en: 'Premium Zone (Supply Area)', ja: 'プレミアムゾーン（供給エリア）', zh: '溢价区 (供应阻力区)', ru: 'Премиум-зона (Предложение)', es: 'Zona Premium (Área Oferta)' },
+    'Zona Discount (Area Demand)': { en: 'Discount Zone (Demand Area)', ja: 'ディスカウントゾーン（需要エリア）', zh: '折价区 (需求支撑区)', ru: 'Дисконт-зона (Спрос)', es: 'Zona Descuento (Área Demanda)' },
+    'RANGE D1': { en: 'D1 RANGE', ja: '前日値幅 (D1)', zh: '昨日波幅 (D1)', ru: 'ДИАПАЗОН D1', es: 'RANGO D1' },
+    'Fokus ✎': { en: 'Focus ✎', ja: '主要のみ ✎', zh: '精简 ✎', ru: 'Фокус ✎', es: 'Enfoque ✎' },
+    'Semua ✎': { en: 'All ✎', ja: '全表示 ✎', zh: '全部 ✎', ru: 'Все ✎', es: 'Todos ✎' },
+    '+ Catat Manual': { en: '+ Manual Log', ja: '+ 手動記録', zh: '+ 手动记录', ru: '+ Вручную', es: '+ Registro Manual' },
+    'Contoh: 31.68': { en: 'Example: 31.68', ja: '例: 31.68', zh: '例如: 31.68', ru: 'Пример: 31.68', es: 'Ejemplo: 31.68' },
+    'CADANGKAN & PULIHKAN DATA': { en: 'BACKUP & RESTORE DATA', ja: 'データのバックアップと復元', zh: '数据备份与恢复', ru: 'РЕЗЕРВНОЕ КОПИРОВАНИЕ', es: 'RESPALDO Y RESTAURACIÓN' },
+    '📤 Salin Backup': { en: '📤 Copy Backup', ja: '📤 バックアップコピー', zh: '📤 复制备份', ru: '📤 Копия данных', es: '📤 Copiar Respaldo' },
+    '📥 Pulihkan Data': { en: '📥 Restore Data', ja: '📥 データを復元', zh: '📥 恢复数据', ru: '📥 Восстановить', es: '📥 Restaurar Datos' },
+    '🔥 SESI PALING CUAN': { en: '🔥 BEST SESSION', ja: '🔥 最高収益セッション', zh: '🔥 最佳盈利时段', ru: '🔥 ЛУЧШАЯ СЕССИЯ', es: '🔥 MEJOR SESIÓN' },
+    '📊 SESI TERENDAH': { en: '📊 LOWEST SESSION', ja: '📊 最低収益セッション', zh: '📊 最低表现时段', ru: '📊 СЛАБАЯ СЕССИЯ', es: '📊 SESIÓN MÁS BAJA' },
+    '⚠️ TITIK BOCOR': { en: '⚠️ LEAK ALERT', ja: '⚠️ 損失集中セッション', zh: '⚠️ 亏损漏洞时段', ru: '⚠️ УТЕЧКА ДЕПОЗИТА', es: '⚠️ FUGA DE CAPITAL' },
+    'DAILY COMPOUND CALCULATOR': { en: 'DAILY COMPOUND CALCULATOR', ja: '日次複利計算機', zh: '每日复利计算器', ru: 'КАЛЬКУЛЯТОР СЛОЖНОГО ПРОЦЕНТА', es: 'CALCULADORA INTERÉS COMPUESTO' },
+    'Currency:': { en: 'Currency:', ja: '通貨:', zh: '货币:', ru: 'Валюта:', es: 'Moneda:' },
+    'Principal amount:': { en: 'Principal amount:', ja: '初期元本:', zh: '初始本金:', ru: 'Начальный капитал:', es: 'Capital inicial:' },
+    'Rate (%):': { en: 'Rate (%):', ja: '日利率 (%):', zh: '日收益率 (%):', ru: 'Ставка (%):', es: 'Tasa (%):' },
+    'Years:': { en: 'Years:', ja: '年:', zh: '年:', ru: 'Лет:', es: 'Años:' },
+    'Months:': { en: 'Months:', ja: 'ヶ月:', zh: '月:', ru: 'Мес.:', es: 'Meses:' },
+    'Days:': { en: 'Days:', ja: '日:', zh: '天:', ru: 'Дней:', es: 'Días:' },
+    'Include all days of week?': { en: 'Include all days of week?', ja: '土日も含める？', zh: '包含周末？', ru: 'Включая выходные?', es: '¿Incluir fines de semana?' },
+    'Daily reinvest rate': { en: 'Daily reinvest rate', ja: '日次再投資率', zh: '每日再投资率', ru: 'Реинвест в день', es: 'Reinversión diaria' },
+    'Additional contributions: (optional)': { en: 'Additional contributions: (optional)', ja: '追加追加入金（任意）:', zh: '额外追加资金（可选）:', ru: 'Доп. пополнения (опц.):', es: 'Aportes adicionales (opc.):' },
+    'Start date?': { en: 'Start date?', ja: '開始日:', zh: '开始日期:', ru: 'Дата начала:', es: 'Fecha inicio:' },
+    'Calculate': { en: 'Calculate', ja: '計算する', zh: '开始计算', ru: 'Рассчитать', es: 'Calcular' },
+    'FINAL BALANCE': { en: 'FINAL BALANCE', ja: '最終残高', zh: '最终余额', ru: 'ИТОГОВЫЙ БАЛАНС', es: 'SALDO FINAL' },
+    'TOTAL PROFIT': { en: 'TOTAL PROFIT', ja: '総利益', zh: '总利润', ru: 'ОБЩАЯ ПРИБЫЛЬ', es: 'GANANCIA TOTAL' },
+    'Sesi Asia': { en: 'Asian Session', ja: 'アジア時間', zh: '亚洲时段', ru: 'Азиатская сессия', es: 'Sesión Asiática' },
+    'Sesi London': { en: 'London Session', ja: 'ロンドン時間', zh: '伦敦时段', ru: 'Лондонская сессия', es: 'Sesión Londres' },
+    'Sesi Overlap': { en: 'Overlap Session', ja: '重複コア時間', zh: '欧美重叠时段', ru: 'Перекрытие сессий', es: 'Sesión Solapamiento' },
+    'Sesi NY': { en: 'NY Session', ja: 'NY時間', zh: '纽约时段', ru: 'Нью-Йоркская сессия', es: 'Sesión NY' },
+    'Sesi New York': { en: 'NY Session', ja: 'NY時間', zh: '纽约时段', ru: 'Нью-Йоркская сессия', es: 'Sesión NY' }
+  };
+
+  function trAll6(str, code) {
+    if (!str || code === 'id') return str;
+    var out = String(str);
+    for (var k in TR_DICT) {
+      if (TR_DICT.hasOwnProperty(k) && out.indexOf(k) !== -1 && TR_DICT[k][code]) {
+        out = out.split(k).join(TR_DICT[k][code]);
+      }
+    }
+    return out;
+  }
+
+  function sweepLang6() {
+    var code = localStorage.getItem('tg2_lang') || 'id';
+    if (code === 'id') return;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = w.nextNode())) {
+      if (n.nodeValue && n.nodeValue.trim()) {
+        var nv = trAll6(n.nodeValue, code);
+        if (nv !== n.nodeValue) n.nodeValue = nv;
+      }
+    }
+    var inps = document.querySelectorAll('input[placeholder]');
+    for (var i = 0; i < inps.length; i++) {
+      var ph = inps[i].getAttribute('placeholder');
+      var nph = trAll6(ph, code);
+      if (nph !== ph) inps[i].setAttribute('placeholder', nph);
+    }
+  }
 
   var RR_STEPS = new Array(1.0, 1.5, 2.0, 3.0, 4.0, 5.0);
   var chk1 = false, chk2 = false;
@@ -3015,36 +3127,81 @@ wrap.appendChild(topPlan);
         }
         if (updated !== orig) tNode.nodeValue = updated;
       }
-      if (!window._vzToastWrapped && typeof vzToast === 'function') {
-        var origToast = vzToast;
-        vzToast = function(msg, isErr) {
-          var m = String(msg || '');
-          var tRep = {
-            id: { 'SELL • SL:': 'SELL • SL:', 'BUY • SL:': 'BUY • SL:', 'Offline mode': 'Mode offline (isi manual)' },
-            ja: { 'SELL • SL:': '売り • 損切り:', 'BUY • SL:': '買い • 損切り:', 'pts': 'ポイント', 'Offline mode': 'オフラインモード' },
-            zh: { 'SELL • SL:': '卖出 • 止损:', 'BUY • SL:': '买入 • 止损:', 'pts': '点', 'Offline mode': '离线模式' },
-            ru: { 'SELL • SL:': 'ПРОДАЖА • SL:', 'BUY • SL:': 'ПОКУПКА • SL:', 'pts': 'п.', 'Offline mode': 'Офлайн режим' },
-            es: { 'SELL • SL:': 'VENTA • SL:', 'BUY • SL:': 'COMPRA • SL:', 'pts': 'pts', 'Offline mode': 'Modo sin conexión' }
-          };
-          var tm = tRep[langCode] || {};
-          for (var tk in tm) {
-            if (Object.prototype.hasOwnProperty.call(tm, tk)) m = m.split(tk).join(tm[tk]);
-          }
-          origToast(m, isErr);
-        };
-        window._vzToastWrapped = true;
-      }
-    }
-    if (!getStr('vz_guide_seen', '') && !window._vzGuideAutoShown) {
-      window._vzGuideAutoShown = true;
-      setTimeout(function() {
-        if (btnGuide && !getStr('vz_guide_seen', '')) {
-          setVal('vz_guide_seen', '1');
-          btnGuide.click();
-        }
-      }, 900);
-    }
+              TR_DICT['disalin ke clipboard!'] = { en: 'copied to clipboard!', ja: 'クリップボードにコピーしました！', zh: '已复制到剪贴板！', ru: 'скопировано в буфер!', es: '¡copiado al portapapeles!' };
+        TR_DICT['disalin!'] = { en: 'copied!', ja: 'コピー完了！', zh: '已复制！', ru: 'скопировано!', es: '¡copiado!' };
+        TR_DICT['SIAP ENTRY!'] = { en: 'READY TO ENTER!', ja: 'エントリー準備完了！', zh: '准备入场！', ru: 'ГОТОВО К ВХОДУ!', es: '¡LISTO PARA ENTRAR!' };
+        TR_DICT['Centang kedua konfirmasi di atas dulu!'] = { en: 'Check both confirmations above first!', ja: '先に上の2つの確認にチェックを入れてください！', zh: '请先勾选上方两项确认！', ru: 'Сначала отметьте оба пункта выше!', es: '¡Marca ambas confirmaciones arriba primero!' };
+        TR_DICT['Transaksi diperbarui'] = { en: 'Trade updated', ja: '取引を更新しました', zh: '交易已更新', ru: 'Сделка обновлена', es: 'Operación actualizada' };
+        TR_DICT['Transaksi dihapus'] = { en: 'Trade deleted', ja: '取引を削除しました', zh: '交易已删除', ru: 'Сделка удалена', es: 'Operación eliminada' };
+        TR_DICT['Saldo Guard disinkronkan ke Jurnal'] = { en: 'Guard balance synced to Journal', ja: 'ガード残高を日誌と同期しました', zh: '风控余额已同步至日志', ru: 'Баланс Guard синхронизирован с журналом', es: 'Saldo Guard sincronizado con el Diario' };
+        TR_DICT['DAILY RISK SHIELD (HARI INI)'] = { en: 'DAILY RISK SHIELD (TODAY)', ja: '日次リスクシールド（本日）', zh: '每日风险护盾（今日）', ru: 'ДНЕВНОЙ ЩИТ РИСКА (СЕГОДНЯ)', es: 'ESCUDO DE RIESGO DIARIO (HOY)' };
+        TR_DICT['P/L Hari Ini:'] = { en: 'Today P/L:', ja: '本日の損益:', zh: '今日盈亏:', ru: 'P/L за сегодня:', es: 'P/L de Hoy:' };
+        TR_DICT['↻ Jurnal'] = { en: '↻ Journal', ja: '↻ 日誌同期', zh: '↻ 同步日志', ru: '↻ Журнал', es: '↻ Diario' };
+        TR_DICT['TRADE MANUAL'] = { en: 'MANUAL TRADE', ja: '手動トレード', zh: '手动交易', ru: 'РУЧНАЯ СДЕЛКА', es: 'OPERACIÓN MANUAL' };
+        TR_DICT['SWAP / KOMISI'] = { en: 'SWAP / COMMISSION', ja: 'スワップ / 手数料', zh: '隔夜利息 / 手续费', ru: 'СВОП / КОМИССИЯ', es: 'SWAP / COMISIÓN' };
+        TR_DICT['Deposits'] = { en: 'Deposits', ja: '追加入金', zh: '追加存款', ru: 'Пополнения', es: 'Depósitos' };
+        TR_DICT['Withdrawals'] = { en: 'Withdrawals', ja: '出金', zh: '提取资金', ru: 'Снятия', es: 'Retiros' };
+        TR_DICT['today'] = { en: 'today', ja: '今日', zh: '今天', ru: 'сегодня', es: 'hoy' };
+        TR_DICT['DATE'] = { en: 'DATE', ja: '日付', zh: '日期', ru: 'ДАТА', es: 'FECHA' };
+        TR_DICT['PROFIT'] = { en: 'PROFIT', ja: '利益', zh: '利润', ru: 'ПРИБЫЛЬ', es: 'GANANCIA' };
+        TR_DICT['BALANCE'] = { en: 'BALANCE', ja: '残高', zh: '余额', ru: 'БАЛАНС', es: 'SALDO' };
+        TR_DICT['Plan'] = { id: 'Rencana', en: 'Plan', ja: 'プラン', zh: '计划', ru: 'План', es: 'Plan' };
+                TR_DICT['NET P/L'] = { en: 'NET P/L', ja: '純損益', zh: '净盈亏', ru: 'ЧИСТЫЙ P/L', es: 'P/L NETO' };
 
+        TR_DICT['SALDO AWAL (KETUK UBAH)'] = { en: 'INITIAL BALANCE (TAP TO EDIT)', ja: '初期残高（タップで変更）', zh: '初始余额（点击修改）', ru: 'НАЧ. БАЛАНС (НАЖМИТЕ)', es: 'SALDO INICIAL (TOCAR EDITAR)' };
+        TR_DICT['SALDO AKHIR (NET)'] = { en: 'ENDING BALANCE (NET)', ja: '最終純残高 (NET)', zh: '期末净余额 (NET)', ru: 'ИТОГОВЫЙ БАЛАНС (NET)', es: 'SALDO FINAL (NETO)' };
+        TR_DICT['Biaya Swap/Komisi:'] = { en: 'Swap/Commission Fee:', ja: 'スワップ/手数料:', zh: '隔夜利息/手续费:', ru: 'Своп/Комиссия:', es: 'Cargo Swap/Comisión:' };
+        TR_DICT['SKOR KONSISTENSI DISIPLIN'] = { en: 'DISCIPLINE CONSISTENCY SCORE', ja: '規律一貫性スコア', zh: '纪律一致性评分', ru: 'ИНДЕКС ДИСЦИПЛИНЫ', es: 'PUNTUACIÓN DE DISCIPLINA' };
+        TR_DICT['PERISAI PEMULIHAN'] = { en: 'RECOVERY SHIELD', ja: 'リカバリーシールド', zh: '回撤恢复护盾', ru: 'ЩИТ ВОССТАНОВЛЕНИЯ', es: 'ESCUDO DE RECUPERACIÓN' };
+        TR_DICT['daily'] = { id: 'harian', en: 'daily', ja: '日次', zh: '每日', ru: 'ежедневно', es: 'diario' };
+        TR_DICT['weekly'] = { id: 'mingguan', en: 'weekly', ja: '週次', zh: '每周', ru: 'еженедельно', es: 'semanal' };
+        TR_DICT['monthly'] = { id: 'bulanan', en: 'monthly', ja: '月次', zh: '每月', ru: 'ежемесячно', es: 'mensual' };
+        TR_DICT['yearly'] = { id: 'tahunan', en: 'yearly', ja: '年次', zh: '每年', ru: 'ежегодно', es: 'anual' };
+        TR_DICT['Yes'] = { id: 'Ya', en: 'Yes', ja: 'はい', zh: '是', ru: 'Да', es: 'Sí' };
+        TR_DICT['No'] = { id: 'Tidak', en: 'No', ja: 'いいえ', zh: '否', ru: 'Нет', es: 'No' };
+        TR_DICT['None'] = { id: 'Tidak ada', en: 'None', ja: 'なし', zh: '无', ru: 'Нет', es: 'Ninguno' };
+        TR_DICT['WIN RATE'] = { en: 'WIN RATE', ja: '勝率', zh: '胜率', ru: 'ВИНРЕЙТ', es: 'TASA ACIERTO' };
+        TR_DICT['Asia ('] = { en: 'Asia (', ja: 'アジア時間 (', zh: '亚洲时段 (', ru: 'Азия (', es: 'Asia (' };
+        TR_DICT['London ('] = { en: 'London (', ja: 'ロンドン時間 (', zh: '伦敦时段 (', ru: 'Лондон (', es: 'Londres (' };
+        TR_DICT['Overlap ('] = { en: 'Overlap (', ja: '重複コア時間 (', zh: '重叠时段 (', ru: 'Перекрытие (', es: 'Solapamiento (' };
+        TR_DICT['New York ('] = { en: 'New York (', ja: 'NY時間 (', zh: '纽约时段 (', ru: 'Нью-Йорк (', es: 'Nueva York (' };
+
+        if (!window._vzToastWrapped && typeof vzToast === 'function') {
+          var origToast = vzToast;
+          vzToast = function(msg, isErr) {
+            var lc = localStorage.getItem('tg2_lang') || 'id';
+            origToast(trAll6(String(msg || ''), lc), isErr);
+          };
+          window._vzToastWrapped = true;
+        }
+        sweepLang6();
+        if (!window._vzObs6) {
+          window._vzObs6 = new MutationObserver(function() { sweepLang6(); });
+          window._vzObs6.observe(document.body, { childList: true, subtree: true });
+        }
+        if (btnGuide) {
+          btnGuide.onclick = function() {
+            var lc = localStorage.getItem('tg2_lang') || 'id';
+            var gList = GUIDE_6[lc] || GUIDE_6.id;
+            var titles = { id: '📘 PANDUAN LENGKAP VELTZ', en: '📘 VELTZ COMPLETE GUIDE', ja: '📘 VELTZ 完全操作ガイド', zh: '📘 VELTZ 完整使用指南', ru: '📘 ПОЛНОЕ РУКОВОДСТВО VELTZ', es: '📘 GUÍA COMPLETA DE VELTZ' };
+            var ovG = el('div', 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.78);display:flex;align-items:center;justify-content:center;padding:14px');
+            var bxG = el('div', 'width:100%;max-width:360px;max-height:82vh;overflow-y:auto;background:' + bgCard + ';border:1px solid ' + borderCol + ';border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px');
+            var topG = el('div', 'display:flex;justify-content:space-between;align-items:center');
+            topG.appendChild(el('div', 'font-size:13px;font-weight:900;color:#60A5FA', titles[lc] || titles.id));
+            var clsG = el('button', 'border:none;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:900;cursor:pointer;background:rgba(239,68,68,0.18);color:#EF4444', '✕');
+            clsG.onclick = function() { document.body.removeChild(ovG); };
+            topG.appendChild(clsG); bxG.appendChild(topG);
+            for (var gi = 0; gi < gList.length; gi++) {
+              var sec = el('div', 'padding:10px 12px;border-radius:12px;background:rgba(125,125,125,0.08);border:1px solid ' + borderCol);
+              sec.appendChild(el('div', 'font-size:11px;font-weight:900;color:#10B981;margin-bottom:4px', gList[gi][0]));
+              var bd = el('div', 'font-size:10px;line-height:1.55;opacity:0.88;white-space:pre-line', gList[gi][1]);
+              sec.appendChild(bd); bxG.appendChild(sec);
+            }
+            ovG.appendChild(bxG); document.body.appendChild(ovG);
+          };
+        }
+
+}
 
  }
   renderApp();
